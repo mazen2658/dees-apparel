@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editorial Lookbook — DEE'S APPAREL | Egypt in Motion</title>
+  <meta name="description" content="Explore the DEE'S APPAREL SS26 Editorial Lookbook shot across Egypt's North Coast. Click any frame to shop every garment.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body data-page="lookbook">
+  <div id="site-header-host"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-transition>Home</a>
+          <span>/</span>
+          <span>Lookbook</span>
+        </div>
+        <div class="page-hero__inner">
+          <div>
+            <span class="eyebrow" data-reveal="up">Visual Journal • North Coast, Egypt</span>
+            <h1 class="display-xl" style="margin-top:12px;" data-split>Egypt in <span class="serif-italic">Motion</span></h1>
+          </div>
+          <div style="max-width:42ch;" data-reveal="up" data-delay="120">
+            <p class="lead" style="font-size:0.98rem;">
+              Seven sunlit frames where Egypt's coastal horizon meets modern streetwear tailoring. Click any photograph to open the fullscreen viewer and shop every garment featured.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px;">
+          <div class="filter-pills" id="lookbook-filters">
+            <button class="filter-pill is-active" data-mood="all">All 7 Frames</button>
+            <button class="filter-pill" data-mood="linen">Egyptian Linen</button>
+            <button class="filter-pill" data-mood="lounge">Monochrome Lounge</button>
+            <button class="filter-pill" data-mood="tees">Heavyweight Tees</button>
+          </div>
+          <span class="mono" style="color:var(--ink-muted);">CLICK ANY FRAME TO SHOP THE LOOK</span>
+        </div>
+
+        <div class="lookbook-grid" id="lookbook-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section--elevated">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title">
+            <span class="eyebrow" data-reveal="up">Interactive Garment Inspection</span>
+            <h2 class="display-lg" data-split>Front &amp; Back <span class="serif-italic">Architecture</span></h2>
+          </div>
+          <div class="filter-pills" id="compare-switcher">
+            <button class="filter-pill is-active" data-pair="pants">Obsidian Ribbed Pants</button>
+            <button class="filter-pill" data-pair="tee">Botanical Boxy Tee</button>
+            <button class="filter-pill" data-pair="linen">Linen Shirt Duo</button>
+          </div>
+        </div>
+
+        <div class="compare-slider" id="compare-slider" data-reveal="scale">
+          <img id="compare-img-before" src="assets/images/pants-black-front.jpg" alt="Front silhouette view">
+          <div class="compare-slider__after" id="compare-after">
+            <img id="compare-img-after" src="assets/images/pants-black-back.jpg" alt="Back silhouette view">
+          </div>
+          <div class="compare-slider__handle" id="compare-handle">
+            <div class="compare-slider__knob">⇄</div>
+          </div>
+          <span class="compare-label" style="left:18px;" id="compare-label-left">FRONT DRAPE</span>
+          <span class="compare-label" style="right:18px;" id="compare-label-right">REAR TAILORING</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="lookbook-lightbox" aria-hidden="true">
+    <div class="modal-panel" id="lightbox-panel"></div>
+  </div>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { LOOKBOOK } = window.DEES_DATA;
+      const { getProductById, formatPrice } = window.DEES_APP;
+
+      const grid = document.getElementById("lookbook-grid");
+      const lightbox = document.getElementById("lookbook-lightbox");
+      const lbPanel = document.getElementById("lightbox-panel");
+      let activeMood = "all";
+      let currentIdx = 0;
+
+      function getFilteredLooks() {
+        return activeMood === "all" ? LOOKBOOK : LOOKBOOK.filter((l) => l.mood === activeMood);
+      }
+
+      function renderLooks() {
+        const list = getFilteredLooks();
+        grid.innerHTML = list
+          .map((shot, i) => {
+            const cls = activeMood === "all" ? `lookbook-item--${shot.layout}` : "lookbook-item--half";
+            return `
+              <figure class="lookbook-item ${cls}" data-reveal="curtain" data-delay="${(i % 3) * 90}" data-look-open="${shot.id}">
+                <img src="${shot.image}" alt="${shot.title}" loading="lazy">
+                <figcaption class="lookbook-item__caption">
+                  <div>
+                    <div class="mono" style="font-size:0.65rem;color:var(--accent-gold);">LOOK ${shot.num} • ${shot.location}</div>
+                    <div style="font-family:var(--font-serif);font-size:1.55rem;line-height:1.15;margin-top:4px;">${shot.title}</div>
+                  </div>
+                  <span class="badge">Shop ${shot.products.length} ${shot.products.length === 1 ? "Piece" : "Pieces"}</span>
+                </figcaption>
+              </figure>
+            `;
+          })
+          .join("");
+        window.DEES_MOTION.refresh();
+      }
+
+      function openLightbox(shotId) {
+        const idx = LOOKBOOK.findIndex((l) => l.id === shotId);
+        currentIdx = idx >= 0 ? idx : 0;
+        renderLightboxContent();
+        lightbox.classList.add("is-open");
+        document.body.classList.add("no-scroll");
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        document.body.classList.remove("no-scroll");
+      }
+
+      function renderLightboxContent() {
+        const shot = LOOKBOOK[currentIdx];
+        const linkedProducts = shot.products.map((id) => getProductById(id));
+
+        lbPanel.innerHTML = `
+          <button class="modal-close" id="lb-close" aria-label="Close Lookbook Viewer">✕</button>
+          <div style="position:relative;background:#0E0E0D;min-height:400px;">
+            <img src="${shot.image}" alt="${shot.title}" style="width:100%;height:100%;object-fit:cover;max-height:88vh;">
+            <div style="position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;">
+              <button class="btn btn--outline-light btn--sm" id="lb-prev">← Prev</button>
+              <button class="btn btn--outline-light btn--sm" id="lb-next">Next →</button>
+            </div>
+          </div>
+          <div style="padding:clamp(24px,3.5vw,40px);overflow-y:auto;display:flex;flex-direction:column;gap:18px;">
+            <div>
+              <span class="eyebrow">Look ${shot.num} of 0${LOOKBOOK.length} • ${shot.location}</span>
+              <h2 class="display-md" style="margin-top:10px;">${shot.title}</h2>
+              <p style="font-size:0.94rem;color:var(--ink-soft);margin-top:8px;">${shot.caption}</p>
+            </div>
+            <div class="mono" style="font-size:0.68rem;color:var(--ink-muted);border-top:1px solid var(--border);padding-top:16px;">SHOP PIECES IN THIS FRAME</div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              ${linkedProducts
+                .map(
+                  (p) => `
+                  <div style="display:grid;grid-template-columns:68px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);">
+                    <img src="${p.images[0]}" alt="${p.name}" style="width:68px;height:86px;object-fit:cover;border-radius:8px;">
+                    <div>
+                      <a href="product.html?id=${p.id}" style="font-family:var(--font-serif);font-size:1.2rem;display:block;">${p.name}</a>
+                      <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">${p.color} • ${formatPrice(p.priceEGP)}</span>
+                    </div>
+                    <button class="btn btn--primary btn--sm" data-quickadd-id="${p.id}" data-quickadd-size="L">Add (L)</button>
+                  </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+
+        lbPanel.querySelector("#lb-close").addEventListener("click", closeLightbox);
+        lbPanel.querySelector("#lb-prev").addEventListener("click", () => {
+          currentIdx = (currentIdx - 1 + LOOKBOOK.length) % LOOKBOOK.length;
+          renderLightboxContent();
+        });
+        lbPanel.querySelector("#lb-next").addEventListener("click", () => {
+          currentIdx = (currentIdx + 1) % LOOKBOOK.length;
+          renderLightboxContent();
+        });
+      }
+
+      document.querySelectorAll("#lookbook-filters .filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeMood = btn.dataset.mood;
+          document.querySelectorAll("#lookbook-filters .filter-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderLooks();
+        });
+      });
+
+      grid.addEventListener("click", (e) => {
+        const fig = e.target.closest("[data-look-open]");
+        if (fig) openLightbox(fig.dataset.lookOpen);
+      });
+
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!lightbox.classList.contains("is-open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowRight") {
+          currentIdx = (currentIdx + 1) % LOOKBOOK.length;
+          renderLightboxContent();
+        }
+        if (e.key === "ArrowLeft") {
+          currentIdx = (currentIdx - 1 + LOOKBOOK.length) % LOOKBOOK.length;
+          renderLightboxContent();
+        }
+      });
+
+      const slider = document.getElementById("compare-slider");
+      const afterLayer = document.getElementById("compare-after");
+      const handle = document.getElementById("compare-handle");
+      let dragging = false;
+
+      function setSliderPercent(clientX) {
+        const rect = slider.getBoundingClientRect();
+        const pct = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+        afterLayer.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        handle.style.left = `${pct}%`;
+      }
+
+      slider.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        setSliderPercent(e.clientX);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (dragging) setSliderPercent(e.clientX);
+      });
+      window.addEventListener("pointerup", () => (dragging = false));
+
+      const pairs = {
+        pants: {
+          before: "assets/images/pants-black-front.jpg",
+          after: "assets/images/pants-black-back.jpg",
+          left: "FRONT DRAPE",
+          right: "REAR TAILORING"
+        },
+        tee: {
+          before: "assets/images/tee-cream-front.jpg",
+          after: "assets/images/tee-cream-back.jpg",
+          left: "BOTANICAL FRONT",
+          right: "DROPPED SHOULDER BACK"
+        },
+        linen: {
+          before: "assets/images/linen-duo-2.jpg",
+          after: "assets/images/linen-duo-1.jpg",
+          left: "SURF OPEN COLLAR",
+          right: "CRISP BACK & WHITE"
+        }
+      };
+
+      document.querySelectorAll("#compare-switcher .filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#compare-switcher .filter-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+          const p = pairs[btn.dataset.pair];
+          document.getElementById("compare-img-before").src = p.before;
+          document.getElementById("compare-img-after").src = p.after;
+          document.getElementById("compare-label-left").textContent = p.left;
+          document.getElementById("compare-label-right").textContent = p.right;
+        });
+      });
+
+      renderLooks();
+    });
+  </script>
+</body>
+</html>

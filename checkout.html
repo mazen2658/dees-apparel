@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bag &amp; Checkout — DEE'S APPAREL</title>
+  <meta name="description" content="Complete your DEE'S APPAREL Drop 01 order with express delivery across Egypt, promo codes, and instant order tracking.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body data-page="checkout">
+  <div id="site-header-host"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-transition>Home</a>
+          <span>/</span>
+          <a href="shop.html" data-transition>Shop</a>
+          <span>/</span>
+          <span>Checkout</span>
+        </div>
+        <span class="eyebrow">Express Egypt Dispatch</span>
+        <h1 class="display-lg" style="margin-top:10px;" data-split>Bag &amp; <span class="serif-italic">Checkout</span></h1>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container" id="checkout-workspace">
+        <div class="two-col-grid">
+          <div class="panel-card" data-reveal="up">
+            <h2 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:20px;">Delivery Details</h2>
+            <form id="checkout-form" class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="co-name" class="input-field input-field--rect" placeholder="e.g. Karim Mansour" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone / WhatsApp</label>
+                <input type="tel" id="co-phone" class="input-field input-field--rect" placeholder="+20 10..." required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="co-email" class="input-field input-field--rect" placeholder="name@email.com" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Governorate / Region</label>
+                <select id="co-city" class="input-field input-field--rect">
+                  <option>Cairo (24–48h Express)</option>
+                  <option>New Cairo / Tagamoa (24–48h)</option>
+                  <option>Giza / Sheikh Zayed (24–48h)</option>
+                  <option>North Coast / Sahel (2–3 Days)</option>
+                  <option>Alexandria (2–3 Days)</option>
+                  <option>Other Egyptian Governorates</option>
+                  <option>International Express</option>
+                </select>
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Street Address, Building &amp; Apartment</label>
+                <input type="text" id="co-address" class="input-field input-field--rect" placeholder="Street, Villa/Building, Floor, Landmark..." required>
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Payment Method</label>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;" id="payment-options">
+                  <button type="button" class="filter-pill is-active" data-pay="Cash on Delivery">Cash on Delivery</button>
+                  <button type="button" class="filter-pill" data-pay="InstaPay">InstaPay</button>
+                  <button type="button" class="filter-pill" data-pay="Credit / Debit Card">Card</button>
+                </div>
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Delivery Notes (Optional)</label>
+                <input type="text" id="co-notes" class="input-field input-field--rect" placeholder="Gate code, preferred delivery window...">
+              </div>
+              <div class="form-group form-group--full" style="margin-top:8px;">
+                <button type="submit" class="btn btn--primary btn--full" id="place-order-btn" data-magnetic>
+                  <span>Confirm &amp; Place Order</span>
+                  <span class="btn-arrow">→</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card" style="position:sticky;top:104px;" data-reveal="up" data-delay="120">
+            <h2 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:16px;">Order Summary</h2>
+            <div id="checkout-items" style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;"></div>
+
+            <div style="display:flex;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:18px;">
+              <input type="text" id="promo-input" class="input-field input-field--rect" placeholder="Promo code (try DEES10 or COAST15)">
+              <button type="button" id="apply-promo-btn" class="btn btn--outline btn--sm">Apply</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:0.92rem;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--ink-muted);">Subtotal</span>
+                <span class="mono" id="co-subtotal">0 EGP</span>
+              </div>
+              <div style="display:none;justify-content:space-between;color:var(--accent-aegean);" id="co-discount-row">
+                <span id="co-discount-label">Promo Discount</span>
+                <span class="mono" id="co-discount">-0 EGP</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--ink-muted);">Express Delivery</span>
+                <span class="mono" id="co-shipping">0 EGP</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--ink);padding-top:14px;margin-top:6px;">
+                <strong style="letter-spacing:0.1em;text-transform:uppercase;font-size:0.82rem;">Total Due</strong>
+                <strong style="font-family:var(--font-serif);font-size:1.8rem;" id="co-total">0 EGP</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container" id="checkout-success" style="display:none;max-width:740px;">
+        <div class="panel-card" style="text-align:center;padding:clamp(32px,5vw,64px);">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--accent-aegean);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.7rem;margin-bottom:20px;">✓</div>
+          <span class="eyebrow" style="justify-content:center;margin-bottom:10px;">Order Confirmed</span>
+          <h2 class="display-md" style="margin-bottom:12px;">Thank You for Wearing <span class="serif-italic">Dee's</span></h2>
+          <p class="lead" style="margin-inline:auto;margin-bottom:24px;font-size:0.96rem;" id="success-message"></p>
+          <div style="background:var(--bg);padding:18px;border-radius:12px;border:1px solid var(--border);margin-bottom:26px;">
+            <div class="form-label">Your Tracking Code</div>
+            <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:700;letter-spacing:0.14em;margin-top:4px;" id="success-code">DEES-2026-0000</div>
+          </div>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="contact.html#tracker" id="track-now-link" class="btn btn--primary" data-transition>Track My Order →</a>
+            <a href="https://www.instagram.com/dees_apparell/" target="_blank" rel="noopener" class="btn btn--outline">Message @dees_apparell ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { BRAND } = window.DEES_DATA;
+      const {
+        state,
+        getProductById,
+        getCartTotals,
+        formatPrice,
+        saveOrder,
+        clearCart,
+        showToast
+      } = window.DEES_APP;
+
+      let activePromo = null;
+      let selectedPayment = "Cash on Delivery";
+
+      function renderSummary() {
+        const itemsEl = document.getElementById("checkout-items");
+        const totals = getCartTotals();
+
+        if (state.cart.length === 0) {
+          itemsEl.innerHTML = `
+            <div style="text-align:center;padding:24px 10px;color:var(--ink-muted);">
+              <p style="margin-bottom:14px;">Your shopping bag is currently empty.</p>
+              <a href="shop.html" class="btn btn--outline btn--sm" data-transition>Return to Shop</a>
+            </div>
+          `;
+        } else {
+          itemsEl.innerHTML = state.cart
+            .map((item) => {
+              const p = getProductById(item.id);
+              return `
+                <div class="cart-item" style="padding-bottom:14px;">
+                  <img class="cart-item__img" src="${p.images[0]}" alt="${p.name}">
+                  <div class="cart-item__meta">
+                    <div>
+                      <div class="cart-item__name">${p.name}</div>
+                      <div class="cart-item__sub">${p.color} • Size ${item.size}</div>
+                    </div>
+                    <div class="cart-item__row">
+                      <div class="qty-control">
+                        <button type="button" data-qty-cart="${p.id}" data-size="${item.size}" data-delta="-1">−</button>
+                        <span>${item.qty}</span>
+                        <button type="button" data-qty-cart="${p.id}" data-size="${item.size}" data-delta="1">+</button>
+                      </div>
+                      <strong class="mono">${formatPrice(p.priceEGP * item.qty)}</strong>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        const discountEGP = activePromo ? Math.round((totals.subtotalEGP * activePromo.percent) / 100) : 0;
+        const finalTotal = Math.max(0, totals.subtotalEGP - discountEGP + totals.shippingEGP);
+
+        document.getElementById("co-subtotal").textContent = formatPrice(totals.subtotalEGP);
+        document.getElementById("co-shipping").textContent = totals.shippingEGP === 0 ? "FREE" : formatPrice(totals.shippingEGP);
+        document.getElementById("co-total").textContent = formatPrice(finalTotal);
+
+        const discRow = document.getElementById("co-discount-row");
+        if (discountEGP > 0) {
+          discRow.style.display = "flex";
+          document.getElementById("co-discount-label").textContent = activePromo.label;
+          document.getElementById("co-discount").textContent = `-${formatPrice(discountEGP)}`;
+        } else {
+          discRow.style.display = "none";
+        }
+      }
+
+      document.addEventListener("dees:cart-updated", renderSummary);
+
+      document.querySelectorAll("#payment-options [data-pay]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#payment-options [data-pay]").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          selectedPayment = btn.dataset.pay;
+        });
+      });
+
+      document.getElementById("apply-promo-btn")?.addEventListener("click", () => {
+        const code = (document.getElementById("promo-input").value || "").trim().toUpperCase();
+        const found = BRAND.promoCodes[code];
+        if (!found) {
+          showToast("Invalid code. Try DEES10 or COAST15.", "!");
+          return;
+        }
+        activePromo = found;
+        renderSummary();
+        showToast(`Applied ${found.label}!`, "✦");
+      });
+
+      document.getElementById("checkout-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (state.cart.length === 0) {
+          showToast("Add at least one piece to your bag before checking out.", "!");
+          return;
+        }
+
+        const totals = getCartTotals();
+        const discountEGP = activePromo ? Math.round((totals.subtotalEGP * activePromo.percent) / 100) : 0;
+        const finalTotal = Math.max(0, totals.subtotalEGP - discountEGP + totals.shippingEGP);
+
+        const orderId = `DEES-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+        const customerName = document.getElementById("co-name").value.trim();
+        const city = document.getElementById("co-city").value;
+
+        saveOrder({
+          id: orderId,
+          date: new Date().toISOString().slice(0, 10),
+          customer: customerName,
+          city,
+          payment: selectedPayment,
+          statusStep: 1,
+          totalEGP: finalTotal,
+          items: state.cart.map((i) => ({
+            name: getProductById(i.id).name,
+            size: i.size,
+            qty: i.qty
+          }))
+        });
+
+        clearCart();
+
+        document.getElementById("checkout-workspace").style.display = "none";
+        document.getElementById("checkout-success").style.display = "block";
+        document.getElementById("success-code").textContent = orderId;
+        document.getElementById("success-message").textContent = `Thank you, ${customerName}! Your Drop 01 order (${formatPrice(finalTotal)} • ${selectedPayment}) is confirmed for express dispatch to ${city}.`;
+        document.getElementById("track-now-link").href = `contact.html?order=${orderId}#tracker`;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`Order ${orderId} confirmed!`, "✓");
+      });
+
+      renderSummary();
+    });
+  </script>
+</body>
+</html>

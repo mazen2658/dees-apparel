@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All — DEE'S APPAREL | Modern Egyptian Storefront</title>
+  <meta name="description" content="Shop the full DEE'S APPAREL catalog. Pure Egyptian flax linen shirts, 320 GSM Nile Delta combed cotton boxy tees, wide-leg trousers, swimwear, and curated sets.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body data-page="shop">
+  <div id="site-header-host"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-transition>Home</a>
+          <span>/</span>
+          <span>Shop All</span>
+        </div>
+        <div class="page-hero__inner">
+          <div>
+            <span class="eyebrow" data-reveal="up">Crafted in Egypt • Drop 01</span>
+            <h1 class="display-xl" style="margin-top:12px;" data-split>The Modern <span class="serif-italic">Wardrobe</span></h1>
+          </div>
+          <div style="max-width:40ch;" data-reveal="up" data-delay="120">
+            <p class="lead" style="font-size:0.98rem;">Small-batch Egyptian linen, 320 GSM combed cotton, and architectural wide-leg silhouettes made for Cairo's rhythm and the North Coast sun.</p>
+            <div style="margin-top:12px;display:flex;gap:14px;align-items:center;">
+              <span class="mono" id="shop-count-badge" style="color:var(--accent-aegean);font-weight:600;">8 PIECES AVAILABLE</span>
+              <button class="link-underline" data-open-sizeguide style="font-size:0.72rem;">Size &amp; Fit Guide</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div class="shop-toolbar">
+          <div class="filter-pills" id="category-filters">
+            <button class="filter-pill is-active" data-cat="all">All Pieces</button>
+            <button class="filter-pill" data-cat="shirts">Linen Shirts</button>
+            <button class="filter-pill" data-cat="tees">Boxy Tees</button>
+            <button class="filter-pill" data-cat="pants">Wide Pants</button>
+            <button class="filter-pill" data-cat="swim">Swimwear</button>
+            <button class="filter-pill" data-cat="sets">Curated Sets</button>
+          </div>
+
+          <div class="shop-controls">
+            <input type="search" id="shop-search" class="input-field" placeholder="Filter by keyword..." style="min-width:190px;">
+            <select id="shop-sort" class="select-field" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="savings">Bundle Savings First</option>
+            </select>
+            <div style="display:flex;gap:6px;" aria-label="Grid layout toggle">
+              <button class="filter-pill" data-cols="2" title="2 Columns">2</button>
+              <button class="filter-pill" data-cols="3" title="3 Columns">3</button>
+              <button class="filter-pill is-active" data-cols="4" title="4 Columns">4</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-grid" id="shop-product-grid"></div>
+
+        <div id="shop-empty" style="display:none;text-align:center;padding:70px 20px;">
+          <h3 class="display-md" style="margin-bottom:10px;">No pieces match your filter</h3>
+          <p class="lead" style="margin-inline:auto;margin-bottom:22px;">Try clearing your search or switching back to all Drop 01 silhouettes.</p>
+          <button class="btn btn--primary btn--sm" id="reset-shop-filters">Reset All Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand section--tight">
+      <div class="container">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;">
+          <div>
+            <span class="eyebrow">Curated Egyptian Uniforms</span>
+            <h2 class="display-md" style="margin-top:8px;">From Cairo Streets to Sahel Shores — Save up to 450 EGP</h2>
+          </div>
+          <a href="collections.html#bundles" class="btn btn--primary" data-magnetic data-transition>
+            <span>Explore Curated Sets</span>
+            <span class="btn-arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { PRODUCTS } = window.DEES_DATA;
+      const { renderProductCard } = window.DEES_APP;
+
+      const grid = document.getElementById("shop-product-grid");
+      const emptyEl = document.getElementById("shop-empty");
+      const countBadge = document.getElementById("shop-count-badge");
+      const searchInput = document.getElementById("shop-search");
+      const sortSelect = document.getElementById("shop-sort");
+      const catBtns = document.querySelectorAll("#category-filters .filter-pill");
+      const colBtns = document.querySelectorAll("[data-cols]");
+
+      const params = new URLSearchParams(window.location.search);
+      let activeCat = params.get("cat") || "all";
+      let searchQuery = "";
+      let sortMode = "featured";
+
+      catBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.cat === activeCat));
+
+      function renderCatalog() {
+        let list = PRODUCTS.filter((p) => {
+          const matchCat = activeCat === "all" || p.category === activeCat || p.collection === activeCat;
+          const q = searchQuery.trim().toLowerCase();
+          const matchSearch =
+            !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.color.toLowerCase().includes(q) ||
+            p.categoryLabel.toLowerCase().includes(q) ||
+            p.tagline.toLowerCase().includes(q);
+          return matchCat && matchSearch;
+        });
+
+        if (sortMode === "price-asc") list.sort((a, b) => a.priceEGP - b.priceEGP);
+        if (sortMode === "price-desc") list.sort((a, b) => b.priceEGP - a.priceEGP);
+        if (sortMode === "savings") list.sort((a, b) => (b.compareEGP ? 1 : 0) - (a.compareEGP ? 1 : 0));
+
+        countBadge.textContent = `${list.length} ${list.length === 1 ? "PIECE" : "PIECES"} SHOWN`;
+
+        if (list.length === 0) {
+          grid.innerHTML = "";
+          emptyEl.style.display = "block";
+        } else {
+          emptyEl.style.display = "none";
+          grid.innerHTML = list.map((p, i) => renderProductCard(p, i)).join("");
+          window.DEES_MOTION.refresh();
+        }
+      }
+
+      catBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat;
+          catBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCatalog();
+        });
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderCatalog();
+      });
+
+      sortSelect.addEventListener("change", (e) => {
+        sortMode = e.target.value;
+        renderCatalog();
+      });
+
+      colBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          colBtns.forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          const c = btn.dataset.cols;
+          grid.className = c === "2" ? "product-grid product-grid--2" : c === "3" ? "product-grid product-grid--3" : "product-grid";
+        });
+      });
+
+      document.getElementById("reset-shop-filters").addEventListener("click", () => {
+        activeCat = "all";
+        searchQuery = "";
+        sortMode = "featured";
+        searchInput.value = "";
+        sortSelect.value = "featured";
+        catBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.cat === "all"));
+        renderCatalog();
+      });
+
+      renderCatalog();
+    });
+  </script>
+</body>
+</html>

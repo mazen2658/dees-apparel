@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Detail — DEE'S APPAREL</title>
+  <meta name="description" content="Inspect Egyptian fabric weight, modern relaxed tailoring, fit measurements, and verified client reviews at DEE'S APPAREL.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body data-page="shop">
+  <div id="site-header-host"></div>
+
+  <main style="padding-top:calc(var(--header-h) + 28px);">
+    <section class="section section--tight">
+      <div class="container">
+        <div class="breadcrumb" id="pdp-breadcrumb">
+          <a href="index.html" data-transition>Home</a>
+          <span>/</span>
+          <a href="shop.html" data-transition>Shop</a>
+          <span>/</span>
+          <span id="pdp-bc-name">Garment</span>
+        </div>
+
+        <div class="pdp-grid" id="pdp-root"></div>
+      </div>
+    </section>
+
+    <section class="section section--elevated">
+      <div class="container">
+        <div class="two-col-grid">
+          <div>
+            <span class="eyebrow">Verified Impressions</span>
+            <h2 class="display-md" style="margin-block:10px 24px;">Client Reviews</h2>
+            <div id="pdp-reviews-list" style="display:flex;flex-direction:column;gap:16px;"></div>
+          </div>
+
+          <div class="panel-card">
+            <span class="eyebrow" style="margin-bottom:8px;">Share Your Fit</span>
+            <h3 style="font-family:var(--font-serif);font-size:1.7rem;margin-bottom:18px;">Write a Review</h3>
+            <form id="review-form" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Your Name</label>
+                  <input type="text" id="rev-author" class="input-field input-field--rect" placeholder="e.g. Adam K." required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">City</label>
+                  <input type="text" id="rev-city" class="input-field input-field--rect" placeholder="e.g. Cairo" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Rating</label>
+                <select id="rev-rating" class="input-field input-field--rect">
+                  <option value="5">★★★★★ — Exceptional Fit &amp; Fabric</option>
+                  <option value="4">★★★★☆ — Great Quality</option>
+                  <option value="3">★★★☆☆ — Solid</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Review</label>
+                <textarea id="rev-text" rows="3" class="input-field input-field--rect" placeholder="Tell us how the fabric, weight, and drape feel..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn--primary btn--sm" style="align-self:flex-start;">Submit Review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title">
+            <span class="eyebrow">Complete the Silhouette</span>
+            <h2 class="display-md">Pair It <span class="serif-italic">With</span></h2>
+          </div>
+          <a href="shop.html" class="link-underline" data-transition>View Full Catalog →</a>
+        </div>
+        <div class="product-grid" id="pdp-related-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { PRODUCTS } = window.DEES_DATA;
+      const {
+        getProductById,
+        formatPrice,
+        addToCart,
+        toggleWishlist,
+        isWishlisted,
+        renderProductCard,
+        getReviewsForProduct,
+        addReview,
+        showToast
+      } = window.DEES_APP;
+
+      const params = new URLSearchParams(window.location.search);
+      const product = getProductById(params.get("id") || "botanical-boxy-tee");
+
+      document.title = `${product.name} — DEE'S APPAREL`;
+      document.getElementById("pdp-bc-name").textContent = product.name;
+
+      const siblings = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id);
+      let selectedSize = "L";
+      let qty = 1;
+
+      const root = document.getElementById("pdp-root");
+      root.innerHTML = `
+        <div class="pdp-gallery" data-reveal="up">
+          <div class="pdp-thumbs">
+            ${product.images
+              .map(
+                (src, i) => `
+                <button class="pdp-thumb ${i === 0 ? "is-active" : ""}" data-thumb-src="${src}" aria-label="View angle ${i + 1}">
+                  <img src="${src}" alt="${product.name} angle ${i + 1}">
+                </button>`
+              )
+              .join("")}
+          </div>
+          <div class="pdp-main-img" id="pdp-zoom-box">
+            <img id="pdp-main-photo" src="${product.images[0]}" alt="${product.name}">
+          </div>
+        </div>
+
+        <div class="pdp-info" data-reveal="up" data-delay="120">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="eyebrow">${product.categoryLabel}</span>
+              <span class="mono" style="color:var(--ink-muted);">${product.sku}</span>
+            </div>
+            <h1 class="display-lg" style="margin-top:10px;">${product.name}</h1>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-top:12px;">
+              <strong style="font-family:var(--font-mono);font-size:1.35rem;">${formatPrice(product.priceEGP)}</strong>
+              ${product.compareEGP ? `<span class="price-compare" style="font-size:0.95rem;">${formatPrice(product.compareEGP)}</span>` : ""}
+              ${product.badge ? `<span class="badge badge--accent">${product.badge}</span>` : ""}
+            </div>
+          </div>
+
+          <p style="color:var(--ink-soft);font-size:0.98rem;">${product.description}</p>
+
+          <div>
+            <div class="form-label" style="margin-bottom:10px;">Colorway: <strong style="color:var(--ink);">${product.color}</strong></div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <span class="filter-pill is-active" style="display:inline-flex;align-items:center;gap:8px;">
+                <span class="swatch" style="background:${product.colorHex};"></span>${product.color}
+              </span>
+              ${siblings
+                .map(
+                  (sib) => `
+                  <a href="product.html?id=${sib.id}" class="filter-pill" style="display:inline-flex;align-items:center;gap:8px;" data-transition>
+                    <span class="swatch" style="background:${sib.colorHex};"></span>${sib.color}
+                  </a>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="form-label">Select Size</span>
+              <button class="link-underline" data-open-sizeguide style="font-size:0.7rem;">Size Guide &amp; Fit Calculator</button>
+            </div>
+            <div class="size-selector" id="pdp-sizes">
+              ${product.sizes
+                .map((sz) => `<button class="size-btn ${sz === selectedSize ? "is-active" : ""}" data-size-pick="${sz}">${sz}</button>`)
+                .join("")}
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:0.74rem;color:var(--accent-aegean);">
+            <span class="hero__dot" style="background:var(--accent-aegean);box-shadow:0 0 8px var(--accent-aegean);"></span>
+            <span>${product.stockNote}</span>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;">
+            <div class="qty-control" style="padding-inline:6px;height:52px;">
+              <button id="pdp-qty-minus" style="width:36px;height:100%;">−</button>
+              <span id="pdp-qty-val" style="min-width:30px;font-size:0.9rem;">1</span>
+              <button id="pdp-qty-plus" style="width:36px;height:100%;">+</button>
+            </div>
+            <button class="btn btn--primary" id="pdp-add-bag" style="flex:1;" data-magnetic>
+              <span>Add to Bag — ${formatPrice(product.priceEGP)}</span>
+            </button>
+            <button class="icon-btn ${isWishlisted(product.id) ? "is-wishlisted" : ""}" id="pdp-wish-btn" style="width:52px;height:52px;border:1px solid var(--border-strong);" aria-label="Save to Wishlist">
+              <svg viewBox="0 0 24 24" fill="${isWishlisted(product.id) ? "currentColor" : "none"}" stroke="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+
+          <button class="btn btn--outline btn--full" id="pdp-buy-now">Express Checkout Now →</button>
+
+          <div style="margin-top:8px;">
+            <div class="accordion-item is-open">
+              <button class="accordion-trigger"><span>Fabric &amp; Construction</span><span class="accordion-icon">+</span></button>
+              <div class="accordion-content">${product.fabric}</div>
+            </div>
+            <div class="accordion-item">
+              <button class="accordion-trigger"><span>Fit &amp; Model Measurements</span><span class="accordion-icon">+</span></button>
+              <div class="accordion-content">${product.fit}</div>
+            </div>
+            <div class="accordion-item">
+              <button class="accordion-trigger"><span>Shipping &amp; 14-Day Exchange</span><span class="accordion-icon">+</span></button>
+              <div class="accordion-content">Express 24–48h dispatch across Cairo, Giza, Alexandria, and the North Coast. Complimentary shipping on orders above ${formatPrice(3500)}. Hassle-free size exchanges within 14 days.</div>
+            </div>
+            <div class="accordion-item">
+              <button class="accordion-trigger"><span>Care Instructions</span><span class="accordion-icon">+</span></button>
+              <div class="accordion-content">${product.care}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const mainPhoto = document.getElementById("pdp-main-photo");
+      const zoomBox = document.getElementById("pdp-zoom-box");
+      let zoomed = false;
+
+      document.querySelectorAll("[data-thumb-src]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-thumb-src]").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          mainPhoto.src = btn.dataset.thumbSrc;
+        });
+      });
+
+      zoomBox.addEventListener("click", () => {
+        zoomed = !zoomed;
+        mainPhoto.style.transform = zoomed ? "scale(1.65)" : "scale(1)";
+        mainPhoto.style.transformOrigin = "center center";
+      });
+      zoomBox.addEventListener("mousemove", (e) => {
+        if (!zoomed) return;
+        const rect = zoomBox.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        mainPhoto.style.transformOrigin = `${x}% ${y}%`;
+      });
+      zoomBox.addEventListener("mouseleave", () => {
+        zoomed = false;
+        mainPhoto.style.transform = "scale(1)";
+      });
+
+      document.querySelectorAll("[data-size-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-size-pick]").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          selectedSize = btn.dataset.sizePick;
+        });
+      });
+
+      const qtyValEl = document.getElementById("pdp-qty-val");
+      const addBagBtn = document.getElementById("pdp-add-bag");
+      const syncBtnPrice = () => {
+        qtyValEl.textContent = qty;
+        addBagBtn.innerHTML = `<span>Add to Bag — ${formatPrice(product.priceEGP * qty)}</span>`;
+      };
+      document.getElementById("pdp-qty-minus").addEventListener("click", () => {
+        qty = Math.max(1, qty - 1);
+        syncBtnPrice();
+      });
+      document.getElementById("pdp-qty-plus").addEventListener("click", () => {
+        qty = Math.min(10, qty + 1);
+        syncBtnPrice();
+      });
+
+      addBagBtn.addEventListener("click", () => addToCart(product.id, selectedSize, qty, true));
+      document.getElementById("pdp-buy-now").addEventListener("click", () => {
+        addToCart(product.id, selectedSize, qty, false);
+        window.location.href = "checkout.html";
+      });
+      document.getElementById("pdp-wish-btn").addEventListener("click", () => {
+        toggleWishlist(product.id);
+        const btn = document.getElementById("pdp-wish-btn");
+        const active = isWishlisted(product.id);
+        btn.classList.toggle("is-wishlisted", active);
+        btn.querySelector("svg").setAttribute("fill", active ? "currentColor" : "none");
+      });
+
+      function renderReviews() {
+        const list = getReviewsForProduct(product.id);
+        const container = document.getElementById("pdp-reviews-list");
+        if (!list.length) {
+          container.innerHTML = `<p style="color:var(--ink-muted);">Be the first to review the ${product.name}.</p>`;
+          return;
+        }
+        container.innerHTML = list
+          .map(
+            (r) => `
+            <article style="padding:20px;border-radius:14px;border:1px solid var(--border);background:var(--bg);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div><strong>${r.author}</strong> <span class="mono" style="color:var(--ink-muted);margin-left:6px;">• ${r.city}</span></div>
+                <span style="color:var(--accent-gold);letter-spacing:2px;">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+              </div>
+              <p style="font-size:0.92rem;color:var(--ink-soft);">${r.text}</p>
+              <div class="mono" style="font-size:0.64rem;color:var(--accent-aegean);margin-top:8px;">✓ VERIFIED BUYER • ${r.date}</div>
+            </article>`
+          )
+          .join("");
+      }
+
+      document.getElementById("review-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        addReview({
+          id: `rev-${Date.now()}`,
+          productId: product.id,
+          author: document.getElementById("rev-author").value.trim(),
+          city: document.getElementById("rev-city").value.trim(),
+          rating: Number(document.getElementById("rev-rating").value),
+          date: "Just now",
+          text: document.getElementById("rev-text").value.trim()
+        });
+        e.target.reset();
+        renderReviews();
+        showToast("Thank you! Your review has been published.", "★");
+      });
+      renderReviews();
+
+      const relGrid = document.getElementById("pdp-related-grid");
+      const relatedItems = (product.related || []).map((id) => getProductById(id));
+      relGrid.innerHTML = relatedItems.map((p, i) => renderProductCard(p, i)).join("");
+
+      window.DEES_MOTION.refresh();
+    });
+  </script>
+</body>
+</html>

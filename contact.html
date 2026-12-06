@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact &amp; Client Care — DEE'S APPAREL</title>
+  <meta name="description" content="Connect with DEE'S APPAREL Cairo &amp; North Coast concierge, track your order live, or browse shipping, sizing, and exchange FAQs.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body data-page="contact">
+  <div id="site-header-host"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-transition>Home</a>
+          <span>/</span>
+          <span>Contact &amp; Client Care</span>
+        </div>
+        <div class="page-hero__inner">
+          <div>
+            <span class="eyebrow" data-reveal="up">Cairo Studio Concierge</span>
+            <h1 class="display-xl" style="margin-top:12px;" data-split>Client <span class="serif-italic">Concierge</span></h1>
+          </div>
+          <p class="lead" style="max-width:42ch;" data-reveal="up" data-delay="120">
+            Modern hospitality rooted in genuine Egyptian warmth. Reach our studio for styling guidance, size advice, order tracking, or creative collaborations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div class="two-col-grid">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="panel-card" style="background:var(--bg-dark);color:var(--ink-on-dark);" data-reveal="up">
+              <span class="eyebrow" style="color:var(--accent-gold);margin-bottom:12px;">Fastest Response</span>
+              <h2 class="display-md" style="margin-bottom:10px;">DM Us on Instagram</h2>
+              <p style="color:var(--ink-on-dark-muted);font-size:0.94rem;margin-bottom:22px;">
+                Connect directly with our Cairo &amp; Sahel community and instant styling team on Instagram at <strong>@dees_apparell</strong>.
+              </p>
+              <a href="https://www.instagram.com/dees_apparell/" target="_blank" rel="noopener" class="btn btn--light btn--sm" data-magnetic>
+                Open @dees_apparell ↗
+              </a>
+            </div>
+
+            <div class="panel-card" data-reveal="up" data-delay="100">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                <div>
+                  <div class="form-label" style="margin-bottom:6px;">Client Care Email</div>
+                  <a href="mailto:concierge@deesapparel.eg" style="font-weight:600;">concierge@deesapparel.eg</a>
+                </div>
+                <div>
+                  <div class="form-label" style="margin-bottom:6px;">Dispatch Hubs</div>
+                  <div style="font-weight:600;">Cairo &amp; North Coast, EG</div>
+                </div>
+                <div>
+                  <div class="form-label" style="margin-bottom:6px;">Concierge Hours</div>
+                  <div style="font-size:0.92rem;color:var(--ink-soft);">Daily, 11:00 AM – 11:00 PM</div>
+                </div>
+                <div>
+                  <div class="form-label" style="margin-bottom:6px;">Sizing Help</div>
+                  <button class="link-underline" data-open-sizeguide style="font-size:0.72rem;">Open Fit Calculator</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card" data-reveal="up" data-delay="140">
+            <span class="eyebrow" style="margin-bottom:10px;">Send a Message</span>
+            <h2 class="display-md" style="margin-bottom:20px;">Write to Our Studio</h2>
+            <form id="contact-form" class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="cf-name" class="input-field input-field--rect" placeholder="Your name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email or Phone</label>
+                <input type="text" id="cf-contact" class="input-field input-field--rect" placeholder="name@email.com or +20..." required>
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Topic</label>
+                <select id="cf-topic" class="input-field input-field--rect">
+                  <option>Size &amp; Styling Advice</option>
+                  <option>Order Status / Exchange</option>
+                  <option>Pop-Up / Wholesale Inquiry</option>
+                  <option>Press &amp; Creator Collaboration</option>
+                </select>
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Message</label>
+                <textarea id="cf-message" rows="4" class="input-field input-field--rect" placeholder="How can our studio help you today?" required></textarea>
+              </div>
+              <div class="form-group form-group--full" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                <button type="submit" class="btn btn--primary" data-magnetic>Send Inquiry →</button>
+                <span id="cf-status" class="mono" style="color:var(--accent-aegean);font-size:0.74rem;"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--elevated" id="tracker">
+      <div class="container">
+        <div class="panel-card" style="max-width:860px;margin-inline:auto;" data-reveal="scale">
+          <span class="eyebrow" style="margin-bottom:10px;">Live Dispatch Status</span>
+          <h2 class="display-md" style="margin-bottom:10px;">Track Your Dee's Order</h2>
+          <p style="color:var(--ink-soft);font-size:0.94rem;margin-bottom:22px;">
+            Enter your tracking code (try sample <button id="fill-sample-order" style="text-decoration:underline;font-family:var(--font-mono);font-weight:600;color:var(--accent-aegean);">DEES-2026-001</button> or any order code generated at checkout).
+          </p>
+
+          <form id="tracker-form" style="display:flex;gap:12px;flex-wrap:wrap;">
+            <input type="text" id="tracker-input" class="input-field input-field--rect" style="flex:1;min-width:220px;" placeholder="e.g. DEES-2026-001" required>
+            <button type="submit" class="btn btn--primary">Track Shipment</button>
+          </form>
+
+          <div id="tracker-result" style="margin-top:24px;display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container" style="max-width:920px;">
+        <div class="section-head">
+          <div class="section-head__title">
+            <span class="eyebrow" data-reveal="up">Answers &amp; Policies</span>
+            <h2 class="display-lg" data-split>Frequently Asked <span class="serif-italic">Questions</span></h2>
+          </div>
+        </div>
+
+        <div data-reveal="up">
+          <div class="accordion-item is-open">
+            <button class="accordion-trigger"><span>How do Dee's Apparel silhouettes fit?</span><span class="accordion-icon">+</span></button>
+            <div class="accordion-content">All Drop 01 linen shirts, boxy tees, and wide-leg pants are cut in an intentional relaxed modern silhouette. Take your regular size for our signature drape, or size down one notch for a closer fit.</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-trigger"><span>How fast is shipping across Egypt and the North Coast?</span><span class="accordion-icon">+</span></button>
+            <div class="accordion-content">Orders placed before 4:00 PM dispatch the same day. Delivery takes 24–48 hours inside Greater Cairo &amp; Giza, and 2–3 business days to Alexandria, Sahel (North Coast), and all Egyptian governorates. Orders above 3,500 EGP ship free.</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-trigger"><span>What is your exchange and return policy?</span><span class="accordion-icon">+</span></button>
+            <div class="accordion-content">We offer effortless 14-day size exchanges and returns on unworn garments with original tags attached. Message @dees_apparell or send your order code above and our courier handles door-to-door swap.</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-trigger"><span>How should I care for 320 GSM Egyptian cotton and pure linen?</span><span class="accordion-icon">+</span></button>
+            <div class="accordion-content">Wash cold (30°C) on gentle cycle inside out, avoid tumble-drying to preserve garment architecture, and dry flat or on a wide hanger in shade. Light steaming brings out the finest natural flax linen drape.</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-trigger"><span>Do you restock sold-out Drop pieces?</span><span class="accordion-icon">+</span></button>
+            <div class="accordion-content">Core essentials restock periodically, while seasonal Drop 01 pieces are cut in numbered local batches. Join our Cairo &amp; Sahel Inner Circle on the Collections page for first access.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { findOrder, formatPrice, showToast } = window.DEES_APP;
+
+      document.getElementById("contact-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("cf-name").value.trim();
+        document.getElementById("cf-status").textContent = `✓ Received, ${name} — Concierge will reply shortly.`;
+        e.target.reset();
+        showToast("Your message has been received by Dee's Concierge.", "✦");
+      });
+
+      const trackerInput = document.getElementById("tracker-input");
+      const trackerResult = document.getElementById("tracker-result");
+
+      function lookupOrder(code) {
+        const order = findOrder(code);
+        trackerResult.style.display = "block";
+        if (!order) {
+          trackerResult.innerHTML = `
+            <div style="padding:18px;border-radius:12px;background:rgba(196,55,40,0.08);border:1px solid rgba(196,55,40,0.28);color:var(--accent);">
+              No order found for <strong>${code}</strong>. Double-check your code or try sample <strong>DEES-2026-001</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        const stages = ["Order Confirmed", "Atelier Quality Check", "Courier In Transit", "Delivered"];
+        trackerResult.innerHTML = `
+          <div style="padding:22px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;">
+              <div>
+                <div class="mono" style="color:var(--accent-aegean);font-weight:600;">ORDER ${order.id}</div>
+                <div style="font-size:0.9rem;color:var(--ink-soft);">Destination: ${order.city} • Placed ${order.date}</div>
+              </div>
+              <strong class="mono">${formatPrice(order.totalEGP)}</strong>
+            </div>
+            <div class="tracker-steps">
+              ${stages
+                .map(
+                  (label, i) => `
+                  <div class="tracker-step ${i + 1 <= order.statusStep ? "is-done" : ""}">
+                    <div class="mono" style="font-size:0.64rem;margin-bottom:4px;">0${i + 1}</div>
+                    <strong>${label}</strong>
+                  </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("fill-sample-order")?.addEventListener("click", () => {
+        trackerInput.value = "DEES-2026-001";
+        lookupOrder("DEES-2026-001");
+      });
+
+      document.getElementById("tracker-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        lookupOrder(trackerInput.value);
+      });
+
+      const urlOrder = new URLSearchParams(window.location.search).get("order");
+      if (urlOrder) {
+        trackerInput.value = urlOrder;
+        lookupOrder(urlOrder);
+      }
+    });
+  </script>
+</body>
+</html>
