@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bag &amp; Checkout — DEE'S APPAREL</title>
-  <meta name="description" content="Complete your DEE'S APPAREL Drop 01 order with express delivery across Egypt, promo codes, and instant order tracking.">
+  <meta name="description" content="Complete your DEE'S APPAREL order with InstaPay or Cash on Delivery across Egypt.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,7 @@
       <div class="container" id="checkout-workspace">
         <div class="two-col-grid">
           <div class="panel-card" data-reveal="up">
-            <h2 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:20px;">Delivery Details</h2>
+            <h2 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:20px;">Delivery &amp; Payment</h2>
             <form id="checkout-form" class="form-grid">
               <div class="form-group">
                 <label class="form-label">Full Name</label>
@@ -42,7 +42,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Phone / WhatsApp</label>
-                <input type="tel" id="co-phone" class="input-field input-field--rect" placeholder="+20 10..." required>
+                <input type="tel" id="co-phone" class="input-field input-field--rect" placeholder="010..." required>
               </div>
               <div class="form-group">
                 <label class="form-label">Email Address</label>
@@ -54,24 +54,52 @@
                   <option>Cairo (24–48h Express)</option>
                   <option>New Cairo / Tagamoa (24–48h)</option>
                   <option>Giza / Sheikh Zayed (24–48h)</option>
-                  <option>North Coast / Sahel (2–3 Days)</option>
                   <option>Alexandria (2–3 Days)</option>
+                  <option>North Coast / Sahel (2–3 Days)</option>
                   <option>Other Egyptian Governorates</option>
-                  <option>International Express</option>
                 </select>
               </div>
               <div class="form-group form-group--full">
                 <label class="form-label">Street Address, Building &amp; Apartment</label>
                 <input type="text" id="co-address" class="input-field input-field--rect" placeholder="Street, Villa/Building, Floor, Landmark..." required>
               </div>
+
+              <!-- Payment Method: Cash on Delivery & InstaPay ONLY -->
               <div class="form-group form-group--full">
                 <label class="form-label">Payment Method</label>
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;" id="payment-options">
-                  <button type="button" class="filter-pill is-active" data-pay="Cash on Delivery">Cash on Delivery</button>
-                  <button type="button" class="filter-pill" data-pay="InstaPay">InstaPay</button>
-                  <button type="button" class="filter-pill" data-pay="Credit / Debit Card">Card</button>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;" id="payment-options">
+                  <button type="button" class="filter-pill is-active" data-pay="Cash on Delivery" style="padding:14px 16px;">Cash on Delivery</button>
+                  <button type="button" class="filter-pill" data-pay="InstaPay" style="padding:14px 16px;">InstaPay (Phone Transfer)</button>
                 </div>
               </div>
+
+              <!-- Dynamic InstaPay Linked Phone Panel -->
+              <div class="form-group form-group--full" id="instapay-panel" style="display:none;">
+                <div style="background:var(--bg-dark);color:var(--ink-on-dark);padding:22px;border-radius:14px;border:1px solid var(--border-dark);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                    <span class="eyebrow" style="color:var(--accent-gold);">InstaPay Direct Transfer</span>
+                    <span class="mono" style="font-size:0.68rem;color:var(--ink-on-dark-muted);">INSTANT VERIFICATION</span>
+                  </div>
+                  <p style="font-size:0.9rem;color:var(--ink-on-dark-muted);margin-bottom:16px;">
+                    Open your <strong>InstaPay</strong> app and transfer the order total directly to our registered phone number below:
+                  </p>
+                  <div style="background:rgba(250,247,241,0.08);border:1px solid rgba(250,247,241,0.2);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                    <div>
+                      <div class="mono" style="font-size:0.65rem;color:var(--accent-gold);">INSTAPAY PHONE NUMBER</div>
+                      <div id="instapay-phone-display" style="font-family:var(--font-mono);font-size:1.3rem;font-weight:700;letter-spacing:0.08em;margin-top:2px;">0106 422 2897</div>
+                      <div style="font-size:0.78rem;color:var(--ink-on-dark-muted);margin-top:2px;">
+                        Account: <strong id="instapay-name-display" style="color:#fff;">DEE'S APPAREL</strong> • <span id="instapay-handle-display">deesapparel@instapay</span>
+                      </div>
+                    </div>
+                    <button type="button" id="copy-instapay-btn" class="btn btn--outline-light btn--sm">Copy Number</button>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" style="color:var(--ink-on-dark-muted);">Your InstaPay Phone / Transfer Reference</label>
+                    <input type="text" id="co-instapay-ref" class="input-field input-field--rect" style="background:rgba(250,247,241,0.1);border-color:rgba(250,247,241,0.28);color:#fff;" placeholder="Enter the phone or handle you transferred from...">
+                  </div>
+                </div>
+              </div>
+
               <div class="form-group form-group--full">
                 <label class="form-label">Delivery Notes (Optional)</label>
                 <input type="text" id="co-notes" class="input-field input-field--rect" placeholder="Gate code, preferred delivery window...">
@@ -85,31 +113,31 @@
             </form>
           </div>
 
-          <div class="panel-card" style="position:sticky;top:104px;" data-reveal="up" data-delay="120">
+          <div class="panel-card pdp-info" data-reveal="up" data-delay="120">
             <h2 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:16px;">Order Summary</h2>
             <div id="checkout-items" style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;"></div>
 
             <div style="display:flex;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:18px;">
-              <input type="text" id="promo-input" class="input-field input-field--rect" placeholder="Promo code (try DEES10 or COAST15)">
+              <input type="text" id="promo-input" class="input-field input-field--rect" placeholder="Promo code (try DEES10 or WINTER15)">
               <button type="button" id="apply-promo-btn" class="btn btn--outline btn--sm">Apply</button>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:10px;font-size:0.92rem;">
               <div style="display:flex;justify-content:space-between;">
                 <span style="color:var(--ink-muted);">Subtotal</span>
-                <span class="mono" id="co-subtotal">0 EGP</span>
+                <span class="mono" id="co-subtotal">E£ 0 EGP</span>
               </div>
-              <div style="display:none;justify-content:space-between;color:var(--accent-aegean);" id="co-discount-row">
+              <div style="display:none;justify-content:space-between;color:var(--navy);" id="co-discount-row">
                 <span id="co-discount-label">Promo Discount</span>
-                <span class="mono" id="co-discount">-0 EGP</span>
+                <span class="mono" id="co-discount">-E£ 0 EGP</span>
               </div>
               <div style="display:flex;justify-content:space-between;">
                 <span style="color:var(--ink-muted);">Express Delivery</span>
-                <span class="mono" id="co-shipping">0 EGP</span>
+                <span class="mono" id="co-shipping">E£ 0 EGP</span>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--ink);padding-top:14px;margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--navy);padding-top:14px;margin-top:6px;">
                 <strong style="letter-spacing:0.1em;text-transform:uppercase;font-size:0.82rem;">Total Due</strong>
-                <strong style="font-family:var(--font-serif);font-size:1.8rem;" id="co-total">0 EGP</strong>
+                <strong style="font-family:var(--font-serif);font-size:1.8rem;" id="co-total">E£ 0 EGP</strong>
               </div>
             </div>
           </div>
@@ -118,7 +146,7 @@
 
       <div class="container" id="checkout-success" style="display:none;max-width:740px;">
         <div class="panel-card" style="text-align:center;padding:clamp(32px,5vw,64px);">
-          <div style="width:64px;height:64px;border-radius:50%;background:var(--accent-aegean);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.7rem;margin-bottom:20px;">✓</div>
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--navy);color:#FAF7F1;display:inline-flex;align-items:center;justify-content:center;font-size:1.7rem;margin-bottom:20px;">✓</div>
           <span class="eyebrow" style="justify-content:center;margin-bottom:10px;">Order Confirmed</span>
           <h2 class="display-md" style="margin-bottom:12px;">Thank You for Wearing <span class="serif-italic">Dee's</span></h2>
           <p class="lead" style="margin-inline:auto;margin-bottom:24px;font-size:0.96rem;" id="success-message"></p>
@@ -127,8 +155,8 @@
             <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:700;letter-spacing:0.14em;margin-top:4px;" id="success-code">DEES-2026-0000</div>
           </div>
           <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-            <a href="contact.html#tracker" id="track-now-link" class="btn btn--primary" data-transition>Track My Order →</a>
-            <a href="https://www.instagram.com/dees_apparell/" target="_blank" rel="noopener" class="btn btn--outline">Message @dees_apparell ↗</a>
+            <a href="#" id="whatsapp-confirm-link" target="_blank" rel="noopener" class="btn btn--primary">Send Receipt / Confirm on WhatsApp ↗</a>
+            <a href="contact.html#tracker" id="track-now-link" class="btn btn--outline" data-transition>Track My Order →</a>
           </div>
         </div>
       </div>
@@ -156,6 +184,17 @@
       let activePromo = null;
       let selectedPayment = "Cash on Delivery";
 
+      // Populate live InstaPay info from BRAND (editable via Admin Panel)
+      document.getElementById("instapay-phone-display").textContent = BRAND.instapayPhone || "0106 422 2897";
+      document.getElementById("instapay-name-display").textContent = BRAND.instapayAccountName || BRAND.name;
+      document.getElementById("instapay-handle-display").textContent = BRAND.instapayHandle || "deesapparel@instapay";
+
+      document.getElementById("copy-instapay-btn")?.addEventListener("click", () => {
+        const cleanPhone = (BRAND.instapayPhone || "").replace(/\s+/g, "");
+        navigator.clipboard?.writeText(cleanPhone).catch(() => {});
+        showToast(`Copied InstaPay number: ${BRAND.instapayPhone}`, "✓");
+      });
+
       function renderSummary() {
         const itemsEl = document.getElementById("checkout-items");
         const totals = getCartTotals();
@@ -173,7 +212,7 @@
               const p = getProductById(item.id);
               return `
                 <div class="cart-item" style="padding-bottom:14px;">
-                  <img class="cart-item__img" src="${p.images[0]}" alt="${p.name}">
+                  <img class="cart-item__img" src="${p.packshot || p.images[0]}" alt="${p.name}" style="background:var(--bg-studio);">
                   <div class="cart-item__meta">
                     <div>
                       <div class="cart-item__name">${p.name}</div>
@@ -213,11 +252,13 @@
 
       document.addEventListener("dees:cart-updated", renderSummary);
 
+      const instapayPanel = document.getElementById("instapay-panel");
       document.querySelectorAll("#payment-options [data-pay]").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("#payment-options [data-pay]").forEach((b) => b.classList.remove("is-active"));
           btn.classList.add("is-active");
           selectedPayment = btn.dataset.pay;
+          instapayPanel.style.display = selectedPayment === "InstaPay" ? "block" : "none";
         });
       });
 
@@ -225,7 +266,7 @@
         const code = (document.getElementById("promo-input").value || "").trim().toUpperCase();
         const found = BRAND.promoCodes[code];
         if (!found) {
-          showToast("Invalid code. Try DEES10 or COAST15.", "!");
+          showToast("Invalid code. Try DEES10 or WINTER15.", "!");
           return;
         }
         activePromo = found;
@@ -246,29 +287,49 @@
 
         const orderId = `DEES-2026-${Math.floor(1000 + Math.random() * 8999)}`;
         const customerName = document.getElementById("co-name").value.trim();
+        const customerPhone = document.getElementById("co-phone").value.trim();
+        const address = document.getElementById("co-address").value.trim();
         const city = document.getElementById("co-city").value;
+        const instapayRef = document.getElementById("co-instapay-ref").value.trim();
+
+        const orderItems = state.cart.map((i) => ({
+          name: getProductById(i.id).name,
+          size: i.size,
+          qty: i.qty
+        }));
 
         saveOrder({
           id: orderId,
           date: new Date().toISOString().slice(0, 10),
           customer: customerName,
+          phone: customerPhone,
+          address,
           city,
           payment: selectedPayment,
+          instapayRef: selectedPayment === "InstaPay" ? instapayRef : "",
           statusStep: 1,
           totalEGP: finalTotal,
-          items: state.cart.map((i) => ({
-            name: getProductById(i.id).name,
-            size: i.size,
-            qty: i.qty
-          }))
+          items: orderItems
         });
+
+        // Build 1-click WhatsApp confirmation message linked to the owner's phone
+        const cleanWa = String(BRAND.whatsappNumber || BRAND.instapayPhone || "").replace(/[^0-9]/g, "");
+        const waDigits = cleanWa.startsWith("0") ? "2" + cleanWa : cleanWa;
+        const itemsSummary = orderItems.map((it) => `• ${it.name} (${it.size}) x${it.qty}`).join("\n");
+        const waText = encodeURIComponent(
+          `Hello DEE'S APPAREL! New Order ${orderId}\nName: ${customerName}\nPhone: ${customerPhone}\nAddress: ${address}, ${city}\nPayment: ${selectedPayment}${instapayRef ? ` (Ref: ${instapayRef})` : ""}\nTotal: ${formatPrice(finalTotal)}\n\nItems:\n${itemsSummary}`
+        );
+        document.getElementById("whatsapp-confirm-link").href = `https://wa.me/${waDigits}?text=${waText}`;
 
         clearCart();
 
         document.getElementById("checkout-workspace").style.display = "none";
         document.getElementById("checkout-success").style.display = "block";
         document.getElementById("success-code").textContent = orderId;
-        document.getElementById("success-message").textContent = `Thank you, ${customerName}! Your Drop 01 order (${formatPrice(finalTotal)} • ${selectedPayment}) is confirmed for express dispatch to ${city}.`;
+        document.getElementById("success-message").textContent =
+          selectedPayment === "InstaPay"
+            ? `Thank you, ${customerName}! Order ${orderId} (${formatPrice(finalTotal)} via InstaPay to ${BRAND.instapayPhone}) is logged. Tap below to send your InstaPay screenshot on WhatsApp for instant dispatch.`
+            : `Thank you, ${customerName}! Order ${orderId} (${formatPrice(finalTotal)} • Cash on Delivery) is confirmed for express dispatch to ${city}.`;
         document.getElementById("track-now-link").href = `contact.html?order=${orderId}#tracker`;
         window.scrollTo({ top: 0, behavior: "smooth" });
         showToast(`Order ${orderId} confirmed!`, "✓");

@@ -166,7 +166,7 @@
                 .map(
                   (p) => `
                   <div style="display:grid;grid-template-columns:68px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);">
-                    <img src="${p.images[0]}" alt="${p.name}" style="width:68px;height:86px;object-fit:cover;border-radius:8px;">
+                    <img src="${p.packshot || p.images[0]}" alt="${p.name}" style="width:68px;height:68px;object-fit:cover;background:var(--bg-studio);">
                     <div>
                       <a href="product.html?id=${p.id}" style="font-family:var(--font-serif);font-size:1.2rem;display:block;">${p.name}</a>
                       <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">${p.color} • ${formatPrice(p.priceEGP)}</span>

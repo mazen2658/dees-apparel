@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Admin Panel — DEE'S APPAREL</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    .admin-shell {
+      padding-top: calc(var(--header-h) + 34px);
+      padding-bottom: 80px;
+    }
+    .admin-gate {
+      max-width: 440px;
+      margin: 70px auto;
+      text-align: center;
+    }
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .admin-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .admin-stat__val {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--navy);
+      margin-top: 6px;
+    }
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-pane { display: none; }
+    .admin-pane.is-active { display: block; }
+    .admin-prod-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .admin-prod-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .admin-prod-card img {
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+      background: var(--bg-studio);
+      flex-shrink: 0;
+    }
+    .upload-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border: 1px dashed var(--navy);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .upload-preview-box img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      background: var(--bg-studio);
+    }
+    .order-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+      .order-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .admin-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .admin-prod-list {
+        grid-template-columns: 1fr;
+      }
+      .upload-preview-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .admin-stat {
+        padding: 14px;
+      }
+      .admin-stat__val {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body data-page="admin">
+  <div id="site-header-host"></div>
+
+  <main class="admin-shell">
+    <div class="container">
+      <!-- PIN Gate -->
+      <section class="panel-card admin-gate" id="admin-gate">
+        <span class="eyebrow" style="justify-content:center;margin-bottom:10px;">Brand Owner Access</span>
+        <h1 class="display-md" style="margin-bottom:10px;">DEE'S <span class="serif-italic">Admin</span></h1>
+        <p style="font-size:0.9rem;color:var(--ink-soft);margin-bottom:22px;">
+          Enter your store PIN to manage products, upload new photos, update prices, edit text, configure InstaPay, and track orders.
+        </p>
+        <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
+          <input type="password" id="admin-pin-input" class="input-field input-field--rect" style="text-align:center;font-family:var(--font-mono);font-size:1.2rem;letter-spacing:0.3em;" placeholder="••••" required>
+          <button type="submit" class="btn btn--primary btn--full">Unlock Admin Panel →</button>
+          <div class="mono" style="font-size:0.68rem;color:var(--ink-muted);">Default PIN: <strong>2026</strong> (changeable inside Settings)</div>
+        </form>
+      </section>
+
+      <!-- Main Admin Dashboard (shown after unlock) -->
+      <section id="admin-dashboard" style="display:none;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px;">
+          <div>
+            <span class="eyebrow">Live Store Control Center</span>
+            <h1 class="display-lg" style="margin-top:8px;">DEE'S <span class="serif-italic">Admin</span> Panel</h1>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="index.html" class="btn btn--outline btn--sm" data-transition>Preview Live Site ↗</a>
+            <button class="btn btn--primary btn--sm" id="top-export-datajs">Download data.js for Live Site</button>
+          </div>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <div class="form-label">Active Products</div>
+            <div class="admin-stat__val" id="stat-products">8</div>
+          </div>
+          <div class="admin-stat">
+            <div class="form-label">Total Orders</div>
+            <div class="admin-stat__val" id="stat-orders">1</div>
+          </div>
+          <div class="admin-stat">
+            <div class="form-label">Logged Revenue</div>
+            <div class="admin-stat__val" id="stat-revenue">E£ 0</div>
+          </div>
+          <div class="admin-stat">
+            <div class="form-label">InstaPay Linked Phone</div>
+            <div class="admin-stat__val" style="font-size:1.25rem;font-family:var(--font-mono);margin-top:14px;" id="stat-instapay">0106 422 2897</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs" id="admin-tabs">
+          <button class="filter-pill is-active" data-tab="products">Products &amp; Photos</button>
+          <button class="filter-pill" data-tab="copy">Website Text &amp; Quotes</button>
+          <button class="filter-pill" data-tab="settings">InstaPay &amp; Store Settings</button>
+          <button class="filter-pill" data-tab="orders">Orders Inbox</button>
+          <button class="filter-pill" data-tab="publish">Publish &amp; Backup</button>
+        </div>
+
+        <!-- TAB 1: PRODUCTS & PHOTOS -->
+        <div class="admin-pane is-active" id="pane-products">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;">
+            <p style="color:var(--ink-soft);font-size:0.92rem;">Click <strong>Edit</strong> on any item to change its photos, price, sizes, or description — or add a brand-new product.</p>
+            <button class="btn btn--primary btn--sm" id="add-new-product-btn">+ Add New Product</button>
+          </div>
+
+          <div class="admin-prod-list" id="admin-products-grid"></div>
+
+          <!-- Inline Product Editor Panel -->
+          <div class="panel-card" id="product-editor-card" style="display:none;margin-top:26px;border:2px solid var(--navy);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+              <h2 style="font-family:var(--font-serif);font-size:1.8rem;" id="editor-heading">Edit Product</h2>
+              <button class="btn btn--outline btn--sm" id="close-editor-btn">Cancel</button>
+            </div>
+            <form id="product-editor-form" class="form-grid">
+              <input type="hidden" id="ep-index">
+              <div class="form-group">
+                <label class="form-label">Product Name</label>
+                <input type="text" id="ep-name" class="input-field input-field--rect" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select id="ep-category" class="input-field input-field--rect">
+                  <option value="tees">Heavyweight Tees</option>
+                  <option value="pants">Wide-Leg Pants</option>
+                  <option value="shirts">Overshirts / Linen</option>
+                  <option value="swim">Shorts / Swim</option>
+                  <option value="sets">Curated Sets</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Price (EGP)</label>
+                <input type="number" id="ep-price" class="input-field input-field--rect" min="1" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Compare-At / Old Price (Optional, for Sale)</label>
+                <input type="number" id="ep-compare" class="input-field input-field--rect" placeholder="Leave blank if not on sale">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Color Name</label>
+                <input type="text" id="ep-color" class="input-field input-field--rect" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Badge Text (e.g. 320 GSM, NEW DROP, SOLD OUT)</label>
+                <input type="text" id="ep-badge" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fit Indicator (e.g. ✓ True to size)</label>
+                <input type="text" id="ep-fitTag" class="input-field input-field--rect" value="✓ True to size">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Stock Status Note</label>
+                <input type="text" id="ep-stockNote" class="input-field input-field--rect">
+              </div>
+
+              <!-- Studio Packshot Photo Upload -->
+              <div class="form-group form-group--full">
+                <label class="form-label">Primary Studio Item Photo (Flat-Lay)</label>
+                <div class="upload-preview-box">
+                  <img id="ep-packshot-preview" src="assets/images/prod-tee-ecru.jpg" alt="Studio preview">
+                  <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                    <input type="file" id="ep-packshot-file" accept="image/*">
+                    <input type="text" id="ep-packshot-url" class="input-field input-field--rect" placeholder="Or paste image path/URL (e.g. assets/images/prod-tee-ecru.jpg)">
+                  </div>
+                </div>
+              </div>
+
+              <!-- On-Model Hover Photo Upload -->
+              <div class="form-group form-group--full">
+                <label class="form-label">Hover / On-Model Photo</label>
+                <div class="upload-preview-box">
+                  <img id="ep-model-preview" src="assets/images/tee-cream-front.jpg" alt="Model preview">
+                  <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                    <input type="file" id="ep-model-file" accept="image/*">
+                    <input type="text" id="ep-model-url" class="input-field input-field--rect" placeholder="Or paste on-model image path/URL">
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group form-group--full">
+                <label class="form-label">Description</label>
+                <textarea id="ep-description" rows="3" class="input-field input-field--rect" required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fabric Details</label>
+                <input type="text" id="ep-fabric" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Care Instructions</label>
+                <input type="text" id="ep-care" class="input-field input-field--rect">
+              </div>
+
+              <div class="form-group form-group--full" style="display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:8px;">
+                <button type="submit" class="btn btn--primary">Save Product Changes</button>
+                <button type="button" class="btn btn--outline" id="delete-product-btn" style="color:var(--accent);border-color:var(--accent);">Delete Product</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 2: WEBSITE TEXT & QUOTES -->
+        <div class="admin-pane" id="pane-copy">
+          <div class="panel-card">
+            <h2 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:18px;">Edit Storefront Headlines &amp; Quotes</h2>
+            <form id="copy-editor-form" class="form-grid">
+              <div class="form-group form-group--full">
+                <label class="form-label">Hero Top Pill Tag</label>
+                <input type="text" id="cp-heroTag" class="input-field input-field--rect">
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Hero Main Headline (HTML allowed for italic span)</label>
+                <input type="text" id="cp-heroTitle" class="input-field input-field--rect">
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Hero Subtitle</label>
+                <textarea id="cp-heroDesc" rows="2" class="input-field input-field--rect"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Featured Section Eyebrow</label>
+                <input type="text" id="cp-featuredEyebrow" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Featured Section Title</label>
+                <input type="text" id="cp-featuredTitle" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Story Section Eyebrow</label>
+                <input type="text" id="cp-chapterEyebrow" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Story Section Title</label>
+                <input type="text" id="cp-chapterTitle" class="input-field input-field--rect">
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Brand Editorial Quote</label>
+                <textarea id="cp-chapterQuote" rows="3" class="input-field input-field--rect"></textarea>
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">About Page Scroll Manifesto</label>
+                <textarea id="cp-aboutManifesto" rows="3" class="input-field input-field--rect"></textarea>
+              </div>
+              <div class="form-group form-group--full">
+                <label class="form-label">Footer Brand Bio</label>
+                <textarea id="cp-footerBio" rows="2" class="input-field input-field--rect"></textarea>
+              </div>
+              <div class="form-group form-group--full">
+                <button type="submit" class="btn btn--primary">Save Website Text →</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 3: INSTAPAY & STORE SETTINGS -->
+        <div class="admin-pane" id="pane-settings">
+          <div class="panel-card">
+            <h2 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:8px;">InstaPay Phone &amp; Brand Settings</h2>
+            <p style="font-size:0.9rem;color:var(--ink-soft);margin-bottom:22px;">
+              Update your phone number here — Checkout's InstaPay panel and the WhatsApp order confirmation button update automatically.
+            </p>
+            <form id="settings-form" class="form-grid">
+              <div class="form-group">
+                <label class="form-label">InstaPay Phone Number</label>
+                <input type="text" id="st-instapayPhone" class="input-field input-field--rect" placeholder="0101 234 5678" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">InstaPay Handle (IPA)</label>
+                <input type="text" id="st-instapayHandle" class="input-field input-field--rect" placeholder="deesapparel@instapay">
+              </div>
+              <div class="form-group">
+                <label class="form-label">InstaPay Account Name</label>
+                <input type="text" id="st-instapayAccountName" class="input-field input-field--rect" placeholder="DEE'S APPAREL">
+              </div>
+              <div class="form-group">
+                <label class="form-label">WhatsApp Order Number (with 20 prefix)</label>
+                <input type="text" id="st-whatsappNumber" class="input-field input-field--rect" placeholder="201012345678">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Instagram URL</label>
+                <input type="url" id="st-instagramUrl" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Free Shipping Threshold (EGP)</label>
+                <input type="number" id="st-freeShippingEGP" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Client Care Email</label>
+                <input type="email" id="st-email" class="input-field input-field--rect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Admin Access PIN</label>
+                <input type="text" id="st-adminPin" class="input-field input-field--rect" required>
+              </div>
+              <div class="form-group form-group--full">
+                <button type="submit" class="btn btn--primary">Save Payment &amp; Store Settings →</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 4: ORDERS INBOX -->
+        <div class="admin-pane" id="pane-orders">
+          <div style="margin-bottom:18px;">
+            <h2 style="font-family:var(--font-serif);font-size:1.8rem;">Customer Orders</h2>
+            <p style="font-size:0.9rem;color:var(--ink-soft);">Update order status below — customers will immediately see their live status on the Track Order page.</p>
+          </div>
+          <div id="admin-orders-list"></div>
+        </div>
+
+        <!-- TAB 5: PUBLISH & BACKUP -->
+        <div class="admin-pane" id="pane-publish">
+          <div class="panel-card" style="background:var(--bg-dark);color:var(--ink-on-dark);margin-bottom:22px;">
+            <span class="eyebrow" style="color:var(--accent-gold);margin-bottom:10px;">Go Live for Every Customer</span>
+            <h2 class="display-md" style="margin-bottom:12px;">Publish Your Admin Edits to GitHub</h2>
+            <p style="color:var(--ink-on-dark-muted);max-width:62ch;margin-bottom:22px;">
+              Every change you make here saves instantly in your browser so you can preview it right away. To make your new prices, photos, InstaPay phone number, and text live for every customer visiting your website worldwide, click below to download the updated <strong>data.js</strong> file and replace <code>js/data.js</code> on GitHub.
+            </p>
+            <button class="btn btn--outline-light" id="export-datajs-btn">⬇ Download Updated js/data.js</button>
+          </div>
+
+          <div class="panel-card">
+            <h3 style="font-family:var(--font-serif);font-size:1.55rem;margin-bottom:14px;">JSON Backup &amp; Reset</h3>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn--outline btn--sm" id="export-json-btn">Export Backup JSON</button>
+              <label class="btn btn--outline btn--sm" style="cursor:pointer;">
+                Import Backup JSON
+                <input type="file" id="import-json-file" accept=".json" style="display:none;">
+              </label>
+              <button class="btn btn--outline btn--sm" id="reset-cms-btn" style="color:var(--accent);border-color:var(--accent);">Reset to Default Store</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const DATA = window.DEES_DATA;
+      const APP = window.DEES_APP;
+
+      // Mutable working copies for Admin
+      let workingBrand = JSON.parse(JSON.stringify(DATA.BRAND));
+      let workingCopy = JSON.parse(JSON.stringify(DATA.SITE_COPY));
+      let workingProducts = JSON.parse(JSON.stringify(DATA.PRODUCTS));
+
+      function persistAll() {
+        DATA.saveCmsOverride({
+          brand: workingBrand,
+          siteCopy: workingCopy,
+          products: workingProducts
+        });
+        updateStats();
+      }
+
+      // Compress uploaded images cleanly to keep localStorage & data.js light
+      function compressImageFile(file, callback) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#F5F1E9";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // PIN Unlock
+      const gate = document.getElementById("admin-gate");
+      const dash = document.getElementById("admin-dashboard");
+      function unlockAdmin() {
+        gate.style.display = "none";
+        dash.style.display = "block";
+        sessionStorage.setItem("dees_admin_unlocked", "1");
+        renderAllAdmin();
+      }
+
+      if (sessionStorage.getItem("dees_admin_unlocked") === "1") {
+        unlockAdmin();
+      }
+
+      document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = document.getElementById("admin-pin-input").value.trim();
+        if (entered === String(workingBrand.adminPin || "2026")) {
+          unlockAdmin();
+          APP.showToast("Welcome back to DEE'S Admin Panel", "✦");
+        } else {
+          APP.showToast("Incorrect PIN. Default PIN is 2026.", "!");
+        }
+      });
+
+      // Tabs Switching
+      document.querySelectorAll("#admin-tabs [data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          document.querySelectorAll("#admin-tabs [data-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          document.querySelectorAll(".admin-pane").forEach((p) => p.classList.toggle("is-active", p.id === `pane-${t}`));
+        });
+      });
+
+      function updateStats() {
+        document.getElementById("stat-products").textContent = workingProducts.length;
+        document.getElementById("stat-orders").textContent = APP.state.orders.length;
+        const rev = APP.state.orders.reduce((sum, o) => sum + Number(o.totalEGP || 0), 0);
+        document.getElementById("stat-revenue").textContent = `E£ ${rev.toLocaleString("en-US")}`;
+        document.getElementById("stat-instapay").textContent = workingBrand.instapayPhone || "Not Set";
+      }
+
+      // ---- TAB 1: PRODUCTS ----
+      const prodGrid = document.getElementById("admin-products-grid");
+      const editorCard = document.getElementById("product-editor-card");
+
+      function renderProductsList() {
+        prodGrid.innerHTML = workingProducts
+          .map(
+            (p, idx) => `
+            <div class="admin-prod-card">
+              <img src="${p.packshot || p.images[0]}" alt="${p.name}">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+                <div class="mono" style="font-size:0.76rem;color:var(--navy);margin-block:3px;">
+                  E£ ${Number(p.priceEGP).toLocaleString("en-US")} EGP ${p.compareEGP ? `<span style="text-decoration:line-through;color:var(--ink-muted);">E£ ${p.compareEGP}</span>` : ""}
+                </div>
+                <div style="font-size:0.75rem;color:var(--ink-muted);">${p.color} • ${p.badge || "Standard"}</div>
+              </div>
+              <button class="btn btn--outline btn--sm" data-edit-prod="${idx}">Edit</button>
+            </div>`
+          )
+          .join("");
+      }
+
+      function openProductEditor(idx) {
+        const isNew = idx === -1;
+        const p = isNew
+          ? {
+              id: `item-${Date.now()}`,
+              sku: `DA-AW26-${workingProducts.length + 1}`,
+              name: "",
+              category: "tees",
+              categoryLabel: "Heavyweight Layering Tees",
+              collection: "winter-01",
+              priceEGP: 1500,
+              compareEGP: null,
+              color: "Creamy White",
+              colorHex: "#FAF7F1",
+              badge: "NEW DROP",
+              badgeType: "dark",
+              fitTag: "✓ True to size",
+              stockNote: "In stock — Ships within 24–48h",
+              sizes: ["S", "M", "L", "XL"],
+              packshot: "assets/images/prod-tee-ecru.jpg",
+              modelImage: "assets/images/tee-cream-front.jpg",
+              images: ["assets/images/prod-tee-ecru.jpg", "assets/images/tee-cream-front.jpg"],
+              tagline: "",
+              description: "",
+              fabric: "100% Egyptian Combed Cotton",
+              fit: "Relaxed modern silhouette.",
+              care: "Cold gentle wash inside out.",
+              related: []
+            }
+          : workingProducts[idx];
+
+        document.getElementById("editor-heading").textContent = isNew ? "Add New Product" : `Edit: ${p.name}`;
+        document.getElementById("ep-index").value = idx;
+        document.getElementById("ep-name").value = p.name;
+        document.getElementById("ep-category").value = p.category || "tees";
+        document.getElementById("ep-price").value = p.priceEGP;
+        document.getElementById("ep-compare").value = p.compareEGP || "";
+        document.getElementById("ep-color").value = p.color;
+        document.getElementById("ep-badge").value = p.badge || "";
+        document.getElementById("ep-fitTag").value = p.fitTag || "✓ True to size";
+        document.getElementById("ep-stockNote").value = p.stockNote || "";
+        document.getElementById("ep-packshot-url").value = p.packshot || p.images[0] || "";
+        document.getElementById("ep-packshot-preview").src = p.packshot || p.images[0] || "";
+        document.getElementById("ep-model-url").value = p.modelImage || p.images[1] || p.images[0] || "";
+        document.getElementById("ep-model-preview").src = p.modelImage || p.images[1] || p.images[0] || "";
+        document.getElementById("ep-description").value = p.description || "";
+        document.getElementById("ep-fabric").value = p.fabric || "";
+        document.getElementById("ep-care").value = p.care || "";
+        document.getElementById("delete-product-btn").style.display = isNew ? "none" : "inline-flex";
+
+        editorCard.style.display = "block";
+        editorCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      prodGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-edit-prod]");
+        if (btn) openProductEditor(Number(btn.dataset.editProd));
+      });
+
+      document.getElementById("add-new-product-btn").addEventListener("click", () => openProductEditor(-1));
+      document.getElementById("close-editor-btn").addEventListener("click", () => (editorCard.style.display = "none"));
+
+      // Image upload handlers
+      document.getElementById("ep-packshot-file").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        compressImageFile(file, (dataUrl) => {
+          document.getElementById("ep-packshot-url").value = dataUrl;
+          document.getElementById("ep-packshot-preview").src = dataUrl;
+          APP.showToast("Studio photo loaded! Click Save Product Changes.", "✓");
+        });
+      });
+
+      document.getElementById("ep-model-file").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        compressImageFile(file, (dataUrl) => {
+          document.getElementById("ep-model-url").value = dataUrl;
+          document.getElementById("ep-model-preview").src = dataUrl;
+          APP.showToast("On-model photo loaded! Click Save Product Changes.", "✓");
+        });
+      });
+
+      document.getElementById("ep-packshot-url").addEventListener("input", (e) => {
+        if (e.target.value) document.getElementById("ep-packshot-preview").src = e.target.value;
+      });
+      document.getElementById("ep-model-url").addEventListener("input", (e) => {
+        if (e.target.value) document.getElementById("ep-model-preview").src = e.target.value;
+      });
+
+      const catLabels = {
+        tees: "Heavyweight Layering Tees",
+        pants: "Heavy Ribbed Trousers",
+        shirts: "Tailored Overshirts",
+        swim: "Tailored Shorts",
+        sets: "Curated Winter Sets"
+      };
+
+      document.getElementById("product-editor-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById("ep-index").value);
+        const cat = document.getElementById("ep-category").value;
+        const packshot = document.getElementById("ep-packshot-url").value.trim();
+        const modelImg = document.getElementById("ep-model-url").value.trim() || packshot;
+        const compareVal = document.getElementById("ep-compare").value.trim();
+
+        const base = idx >= 0 ? workingProducts[idx] : {
+          id: document.getElementById("ep-name").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3),
+          sku: `DA-AW26-${workingProducts.length + 1}`,
+          collection: "winter-01",
+          colorHex: "#14294A",
+          badgeType: "dark",
+          sizes: ["S", "M", "L", "XL"],
+          fit: "Relaxed modern Egyptian cut.",
+          related: ["botanical-boxy-tee", "obsidian-ribbed-pants"]
+        };
+
+        const updated = Object.assign({}, base, {
+          name: document.getElementById("ep-name").value.trim(),
+          category: cat,
+          categoryLabel: catLabels[cat] || cat,
+          priceEGP: Number(document.getElementById("ep-price").value),
+          compareEGP: compareVal ? Number(compareVal) : null,
+          color: document.getElementById("ep-color").value.trim(),
+          badge: document.getElementById("ep-badge").value.trim(),
+          badgeType: compareVal ? "accent" : "dark",
+          fitTag: document.getElementById("ep-fitTag").value.trim(),
+          stockNote: document.getElementById("ep-stockNote").value.trim(),
+          packshot,
+          modelImage: modelImg,
+          images: [packshot, modelImg],
+          description: document.getElementById("ep-description").value.trim(),
+          tagline: document.getElementById("ep-description").value.trim().slice(0, 95),
+          fabric: document.getElementById("ep-fabric").value.trim(),
+          care: document.getElementById("ep-care").value.trim()
+        });
+
+        if (idx >= 0) workingProducts[idx] = updated;
+        else workingProducts.unshift(updated);
+
+        persistAll();
+        renderProductsList();
+        editorCard.style.display = "none";
+        APP.showToast(`Saved "${updated.name}" — live across the site!`, "✓");
+      });
+
+      document.getElementById("delete-product-btn").addEventListener("click", () => {
+        const idx = Number(document.getElementById("ep-index").value);
+        if (idx < 0 || workingProducts.length <= 1) return;
+        const removed = workingProducts.splice(idx, 1)[0];
+        persistAll();
+        renderProductsList();
+        editorCard.style.display = "none";
+        APP.showToast(`Deleted "${removed.name}"`, "✕");
+      });
+
+      // ---- TAB 2: WEBSITE COPY ----
+      function fillCopyForm() {
+        Object.keys(workingCopy).forEach((key) => {
+          const input = document.getElementById(`cp-${key}`);
+          if (input) input.value = workingCopy[key];
+        });
+      }
+
+      document.getElementById("copy-editor-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        Object.keys(workingCopy).forEach((key) => {
+          const input = document.getElementById(`cp-${key}`);
+          if (input) workingCopy[key] = input.value;
+        });
+        persistAll();
+        APP.showToast("Website text & quotes updated live!", "✓");
+      });
+
+      // ---- TAB 3: SETTINGS & INSTAPAY ----
+      function fillSettingsForm() {
+        document.getElementById("st-instapayPhone").value = workingBrand.instapayPhone || "";
+        document.getElementById("st-instapayHandle").value = workingBrand.instapayHandle || "";
+        document.getElementById("st-instapayAccountName").value = workingBrand.instapayAccountName || "";
+        document.getElementById("st-whatsappNumber").value = workingBrand.whatsappNumber || "";
+        document.getElementById("st-instagramUrl").value = workingBrand.instagramUrl || "";
+        document.getElementById("st-freeShippingEGP").value = workingBrand.freeShippingEGP || 3500;
+        document.getElementById("st-email").value = workingBrand.email || "";
+        document.getElementById("st-adminPin").value = workingBrand.adminPin || "2026";
+      }
+
+      document.getElementById("settings-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        workingBrand.instapayPhone = document.getElementById("st-instapayPhone").value.trim();
+        workingBrand.instapayHandle = document.getElementById("st-instapayHandle").value.trim();
+        workingBrand.instapayAccountName = document.getElementById("st-instapayAccountName").value.trim();
+        workingBrand.whatsappNumber = document.getElementById("st-whatsappNumber").value.trim();
+        workingBrand.instagramUrl = document.getElementById("st-instagramUrl").value.trim();
+        workingBrand.freeShippingEGP = Number(document.getElementById("st-freeShippingEGP").value || 3500);
+        workingBrand.email = document.getElementById("st-email").value.trim();
+        workingBrand.adminPin = document.getElementById("st-adminPin").value.trim() || "2026";
+        persistAll();
+        APP.showToast(`Saved! InstaPay linked to ${workingBrand.instapayPhone}`, "✓");
+      });
+
+      // ---- TAB 4: ORDERS INBOX ----
+      function renderOrders() {
+        const box = document.getElementById("admin-orders-list");
+        if (!APP.state.orders.length) {
+          box.innerHTML = `<div class="panel-card"><p style="color:var(--ink-muted);">No orders placed yet.</p></div>`;
+          return;
+        }
+        box.innerHTML = APP.state.orders
+          .map(
+            (o, idx) => `
+            <div class="order-row">
+              <div>
+                <div class="mono" style="color:var(--navy);font-weight:700;">${o.id} • ${o.date}</div>
+                <div style="font-weight:600;margin-top:4px;">${o.customer} ${o.phone ? `(${o.phone})` : ""}</div>
+                <div style="font-size:0.84rem;color:var(--ink-soft);">${o.address ? `${o.address}, ` : ""}${o.city}</div>
+                <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:6px;">
+                  ${(o.items || []).map((it) => `${it.name} (${it.size}) ×${it.qty}`).join(" • ")}
+                </div>
+              </div>
+              <div>
+                <div class="mono" style="font-size:0.74rem;color:var(--ink-muted);">PAYMENT</div>
+                <div style="font-weight:600;">${o.payment || "Cash on Delivery"}</div>
+                ${o.instapayRef ? `<div class="mono" style="font-size:0.74rem;color:var(--navy);">Ref: ${o.instapayRef}</div>` : ""}
+                <div style="font-family:var(--font-serif);font-size:1.35rem;margin-top:4px;">E£ ${Number(o.totalEGP).toLocaleString("en-US")}</div>
+              </div>
+              <div>
+                <label class="form-label" style="display:block;margin-bottom:6px;">Tracking Stage</label>
+                <select class="select-field" data-order-status="${idx}">
+                  <option value="1" ${o.statusStep === 1 ? "selected" : ""}>01 Confirmed</option>
+                  <option value="2" ${o.statusStep === 2 ? "selected" : ""}>02 Atelier Packed</option>
+                  <option value="3" ${o.statusStep === 3 ? "selected" : ""}>03 In Transit</option>
+                  <option value="4" ${o.statusStep === 4 ? "selected" : ""}>04 Delivered</option>
+                </select>
+              </div>
+            </div>`
+          )
+          .join("");
+
+        box.querySelectorAll("[data-order-status]").forEach((sel) => {
+          sel.addEventListener("change", (e) => {
+            const i = Number(sel.dataset.orderStatus);
+            APP.state.orders[i].statusStep = Number(e.target.value);
+            localStorage.setItem("dees_orders_v1", JSON.stringify(APP.state.orders));
+            APP.showToast(`Updated ${APP.state.orders[i].id} tracking status!`, "✓");
+          });
+        });
+      }
+
+      // ---- TAB 5: EXPORT READY-TO-PUBLISH data.js ----
+      function downloadFile(filename, content, mime = "application/javascript") {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportLiveDataJS() {
+        const jsOut = `/* DEE'S APPAREL — Exported Live Store Data from Admin Panel */\nwindow.DEES_DATA = (() => {\n  const CMS_KEY = "dees_cms_override_v1";\n  const DEFAULT_BRAND = ${JSON.stringify(workingBrand, null, 2)};\n  const DEFAULT_SITE_COPY = ${JSON.stringify(workingCopy, null, 2)};\n  const DEFAULT_PRODUCTS = ${JSON.stringify(workingProducts, null, 2)};\n  const LOOKBOOK = ${JSON.stringify(DATA.LOOKBOOK, null, 2)};\n  const DEFAULT_REVIEWS = ${JSON.stringify(DATA.DEFAULT_REVIEWS, null, 2)};\n  let override = {};\n  try { const raw = localStorage.getItem(CMS_KEY); if (raw) override = JSON.parse(raw); } catch { override = {}; }\n  const BRAND = Object.assign({}, DEFAULT_BRAND, override.brand || {});\n  const SITE_COPY = Object.assign({}, DEFAULT_SITE_COPY, override.siteCopy || {});\n  const PRODUCTS = Array.isArray(override.products) && override.products.length > 0 ? override.products : DEFAULT_PRODUCTS;\n  return { CMS_KEY, BRAND, SITE_COPY, PRODUCTS, LOOKBOOK, DEFAULT_REVIEWS, DEFAULT_BRAND, DEFAULT_SITE_COPY, DEFAULT_PRODUCTS, saveCmsOverride: (d) => localStorage.setItem(CMS_KEY, JSON.stringify(d)), clearCmsOverride: () => localStorage.removeItem(CMS_KEY) };\n})();\n`;
+        downloadFile("data.js", jsOut, "application/javascript");
+        APP.showToast("Downloaded updated data.js! Replace js/data.js to publish globally.", "✓");
+      }
+
+      document.getElementById("export-datajs-btn").addEventListener("click", exportLiveDataJS);
+      document.getElementById("top-export-datajs").addEventListener("click", exportLiveDataJS);
+
+      document.getElementById("export-json-btn").addEventListener("click", () => {
+        downloadFile("dees-backup.json", JSON.stringify({ brand: workingBrand, siteCopy: workingCopy, products: workingProducts }, null, 2), "application/json");
+      });
+
+      document.getElementById("import-json-file").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.brand) workingBrand = Object.assign(workingBrand, parsed.brand);
+            if (parsed.siteCopy) workingCopy = Object.assign(workingCopy, parsed.siteCopy);
+            if (Array.isArray(parsed.products)) workingProducts = parsed.products;
+            persistAll();
+            renderAllAdmin();
+            APP.showToast("Backup restored successfully!", "✓");
+          } catch {
+            APP.showToast("Invalid JSON backup file.", "!");
+          }
+        };
+        r.readAsText(file);
+      });
+
+      document.getElementById("reset-cms-btn").addEventListener("click", () => {
+        if (!confirm("Reset all products, prices, text, and settings back to defaults?")) return;
+        DATA.clearCmsOverride();
+        location.reload();
+      });
+
+      function renderAllAdmin() {
+        updateStats();
+        renderProductsList();
+        fillCopyForm();
+        fillSettingsForm();
+        renderOrders();
+      }
+    });
+  </script>
+</body>
+</html>

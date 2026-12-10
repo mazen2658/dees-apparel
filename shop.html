@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#EEDEC5">
   <title>Shop All — DEE'S APPAREL | Modern Egyptian Storefront</title>
   <meta name="description" content="Shop the full DEE'S APPAREL catalog. Pure Egyptian flax linen shirts, 320 GSM Nile Delta combed cotton boxy tees, wide-leg trousers, swimwear, and curated sets.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -25,11 +26,11 @@
         </div>
         <div class="page-hero__inner">
           <div>
-            <span class="eyebrow" data-reveal="up">Crafted in Egypt • Drop 01</span>
-            <h1 class="display-xl" style="margin-top:12px;" data-split>The Modern <span class="serif-italic">Wardrobe</span></h1>
+            <span class="eyebrow" data-reveal="up">Cairo Winter // AW26 Studio</span>
+            <h1 class="display-xl" style="margin-top:12px;" data-split>The Winter <span class="serif-italic">Wardrobe</span></h1>
           </div>
           <div style="max-width:40ch;" data-reveal="up" data-delay="120">
-            <p class="lead" style="font-size:0.98rem;">Small-batch Egyptian linen, 320 GSM combed cotton, and architectural wide-leg silhouettes made for Cairo's rhythm and the North Coast sun.</p>
+            <p class="lead" style="font-size:0.98rem;">Clean studio flat-lays with instant hover-to-model previews. Heavyweight 320 GSM cotton, waffle-rib wide trousers, and layered Egyptian overshirts.</p>
             <div style="margin-top:12px;display:flex;gap:14px;align-items:center;">
               <span class="mono" id="shop-count-badge" style="color:var(--accent-aegean);font-weight:600;">8 PIECES AVAILABLE</span>
               <button class="link-underline" data-open-sizeguide style="font-size:0.72rem;">Size &amp; Fit Guide</button>
@@ -52,7 +53,8 @@
           </div>
 
           <div class="shop-controls">
-            <input type="search" id="shop-search" class="input-field" placeholder="Filter by keyword..." style="min-width:190px;">
+            <button class="filter-pill" id="shop-view-toggle" style="border-radius:0;">View on Model</button>
+            <input type="search" id="shop-search" class="input-field" placeholder="Filter by keyword..." style="min-width:180px;">
             <select id="shop-sort" class="select-field" aria-label="Sort products">
               <option value="featured">Sort: Featured</option>
               <option value="price-asc">Price: Low to High</option>
@@ -108,8 +110,17 @@
       const countBadge = document.getElementById("shop-count-badge");
       const searchInput = document.getElementById("shop-search");
       const sortSelect = document.getElementById("shop-sort");
+      const viewToggleBtn = document.getElementById("shop-view-toggle");
       const catBtns = document.querySelectorAll("#category-filters .filter-pill");
       const colBtns = document.querySelectorAll("[data-cols]");
+
+      let modelView = false;
+      viewToggleBtn?.addEventListener("click", () => {
+        modelView = !modelView;
+        grid.classList.toggle("is-model-view", modelView);
+        viewToggleBtn.classList.toggle("is-active", modelView);
+        viewToggleBtn.textContent = modelView ? "View Product" : "View on Model";
+      });
 
       const params = new URLSearchParams(window.location.search);
       let activeCat = params.get("cat") || "all";
@@ -170,7 +181,7 @@
           colBtns.forEach((b) => b.classList.remove("is-active"));
           btn.classList.add("is-active");
           const c = btn.dataset.cols;
-          grid.className = c === "2" ? "product-grid product-grid--2" : c === "3" ? "product-grid product-grid--3" : "product-grid";
+          grid.className = (c === "2" ? "product-grid product-grid--2" : c === "3" ? "product-grid product-grid--3" : "product-grid") + (modelView ? " is-model-view" : "");
         });
       });
 
