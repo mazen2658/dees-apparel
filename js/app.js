@@ -1,6 +1,6 @@
 /* ==========================================================================
    DEE'S APPAREL — SHARED APPLICATION SHELL, CART, WISHLIST & UI ENGINE
-   Persists state across all 8 pages via localStorage
+   Warm Winter Edition • Atypical Studios 1:1 Gallery Card Architecture
    ========================================================================== */
 
 window.DEES_APP = (() => {
@@ -38,14 +38,14 @@ window.DEES_APP = (() => {
     orders: loadJSON(STORAGE_KEYS.ORDERS, [
       {
         id: "DEES-2026-001",
-        date: "2026-06-14",
+        date: "2026-12-08",
         customer: "Sample Client",
         city: "Cairo, Egypt",
         statusStep: 3,
         totalEGP: 3300,
         items: [
-          { name: "Botanical Crest Boxy Tee", size: "L", qty: 1 },
-          { name: "Obsidian Ribbed Wide-Leg Pants", size: "L", qty: 1 }
+          { name: "Botanical Crest Heavyweight Tee", size: "L", qty: 1 },
+          { name: "Obsidian Waffle-Rib Wide Pants", size: "L", qty: 1 }
         ]
       }
     ]),
@@ -57,7 +57,7 @@ window.DEES_APP = (() => {
       const usd = Math.round(egp * BRAND.usdRate);
       return `$${usd.toLocaleString("en-US")}`;
     }
-    return `${Number(egp).toLocaleString("en-US")} EGP`;
+    return `E£ ${Number(egp).toLocaleString("en-US")} EGP`;
   }
 
   function getProductById(id) {
@@ -185,37 +185,38 @@ window.DEES_APP = (() => {
     return state.reviews.filter((r) => r.productId === productId);
   }
 
+  /* ---- Atypical-Studios-Style 1:1 Isolated Flat-Lay Product Card ---- */
   function renderProductCard(product, delayIndex = 0) {
     const wishActive = isWishlisted(product.id) ? "is-wishlisted" : "";
-    const altImg = product.images[1] || product.images[0];
+    const primaryImg = product.packshot || product.images[0];
+    const modelImg = product.modelImage || product.images[1] || product.images[0];
     const badgeClass =
       product.badgeType === "accent"
         ? "badge--accent"
         : product.badgeType === "dark"
         ? "badge--dark"
         : "";
-    const compareHTML = product.compareEGP
-      ? `<span class="price-compare">${formatPrice(product.compareEGP)}</span>`
-      : "";
+    const isSale = Boolean(product.compareEGP);
+    const priceHTML = isSale
+      ? `<span class="product-card__price product-card__price--sale">${formatPrice(product.priceEGP)}<span class="price-compare">${formatPrice(product.compareEGP)}</span></span>`
+      : `<span class="product-card__price">${formatPrice(product.priceEGP)}</span>`;
 
     return `
-      <article class="product-card" data-reveal="up" data-delay="${(delayIndex % 4) * 80}" data-product-id="${product.id}">
+      <article class="product-card" data-reveal="up" data-delay="${(delayIndex % 4) * 75}" data-product-id="${product.id}">
         <div class="product-card__media">
           <a href="product.html?id=${product.id}" aria-label="View ${product.name}">
-            <img class="product-card__img product-card__img--primary" src="${product.images[0]}" alt="${product.name} front editorial view" loading="lazy">
-            <img class="product-card__img product-card__img--alt" src="${altImg}" alt="${product.name} alternate view" loading="lazy">
+            <img class="product-card__img product-card__img--primary" src="${primaryImg}" alt="${product.name} studio flat-lay" loading="lazy">
+            <img class="product-card__img product-card__img--alt product-card__img--model" src="${modelImg}" alt="${product.name} worn on model" loading="lazy">
           </a>
           <div class="product-card__badges">
             ${product.badge ? `<span class="badge ${badgeClass}">${product.badge}</span>` : ""}
           </div>
           <div class="product-card__top-actions">
             <button class="card-circle-btn ${wishActive}" data-wishlist-btn="${product.id}" aria-label="Save ${product.name}" title="Save to Wishlist">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="${wishActive ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            </button>
-            <button class="card-circle-btn" data-quickview-btn="${product.id}" aria-label="Quick view ${product.name}" title="Quick View">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="${wishActive ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             </button>
           </div>
+          <button class="card-plus-btn" data-quickview-btn="${product.id}" aria-label="Quick view ${product.name}" title="Choose Options">+</button>
           <div class="product-card__quickadd">
             <div class="quickadd__label">Quick Add Size</div>
             <div class="quickadd__sizes">
@@ -229,17 +230,9 @@ window.DEES_APP = (() => {
           </div>
         </div>
         <div class="product-card__info">
-          <div class="product-card__top-row">
-            <div>
-              <div class="product-card__cat">${product.categoryLabel}</div>
-              <a href="product.html?id=${product.id}" class="product-card__name">${product.name}</a>
-            </div>
-            <div class="product-card__price">${formatPrice(product.priceEGP)}${compareHTML}</div>
-          </div>
-          <div class="swatch-row">
-            <span class="swatch" style="background:${product.colorHex};" title="${product.color}"></span>
-            <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">${product.color}</span>
-          </div>
+          <a href="product.html?id=${product.id}" class="product-card__name">${product.name}</a>
+          ${priceHTML}
+          <div class="product-card__fit">${product.fitTag || "✓ True to size"}</div>
         </div>
       </article>
     `;
@@ -261,7 +254,6 @@ window.DEES_APP = (() => {
     const leftNav = navItems.slice(0, 3);
     const rightNav = navItems.slice(3);
 
-    // 1. Scroll Progress + Clean Sticky Header (No announcement bar)
     const headerHost = document.getElementById("site-header-host");
     if (headerHost) {
       headerHost.innerHTML = `
@@ -316,7 +308,6 @@ window.DEES_APP = (() => {
       `;
     }
 
-    // 2. Footer
     const footerHost = document.getElementById("site-footer-host");
     if (footerHost) {
       footerHost.innerHTML = `
@@ -324,9 +315,9 @@ window.DEES_APP = (() => {
           <div class="container">
             <div class="footer-grid">
               <div>
-                <div class="eyebrow" style="margin-bottom:14px;">Modern Egyptian Luxury</div>
-                <p style="color:var(--ink-on-dark-muted);max-width:34ch;margin-bottom:22px;">
-                  Where millennia of Egyptian cotton and flax linen mastery meet contemporary streetwear tailoring. Born in Cairo, cut for the North Coast and the modern world.
+                <div class="eyebrow" style="margin-bottom:14px;">Cairo Winter Edition // AW26</div>
+                <p style="color:var(--ink-on-dark-muted);max-width:34ch;margin-bottom:22px;" data-copy="footerBio">
+                  ${window.DEES_DATA.SITE_COPY.footerBio}
                 </p>
                 <div style="display:flex;gap:12px;flex-wrap:wrap;">
                   <a href="${BRAND.instagramUrl}" target="_blank" rel="noopener" class="btn btn--outline-light btn--sm">Instagram ${BRAND.handle}</a>
@@ -349,11 +340,11 @@ window.DEES_APP = (() => {
               <div>
                 <div class="footer-col__title">Categories</div>
                 <ul class="footer-links">
-                  <li><a href="shop.html?cat=shirts" data-transition>Egyptian Linen Shirts</a></li>
-                  <li><a href="shop.html?cat=tees" data-transition>Heavyweight Boxy Tees</a></li>
-                  <li><a href="shop.html?cat=pants" data-transition>Ribbed Wide-Leg Pants</a></li>
-                  <li><a href="shop.html?cat=swim" data-transition>Monogram Swimwear</a></li>
-                  <li><a href="shop.html?cat=sets" data-transition>Curated Bundle Sets</a></li>
+                  <li><a href="shop.html?cat=shirts" data-transition>Tailored Overshirts</a></li>
+                  <li><a href="shop.html?cat=tees" data-transition>320 GSM Heavy Tees</a></li>
+                  <li><a href="shop.html?cat=pants" data-transition>Waffle-Rib Wide Pants</a></li>
+                  <li><a href="shop.html?cat=swim" data-transition>Tailored Shorts</a></li>
+                  <li><a href="shop.html?cat=sets" data-transition>Curated Winter Sets</a></li>
                 </ul>
               </div>
 
@@ -365,6 +356,7 @@ window.DEES_APP = (() => {
                   <li><a href="#" id="footer-size-guide">Fit &amp; Size Guide</a></li>
                   <li><a href="checkout.html" data-transition>Shopping Bag &amp; Checkout</a></li>
                   <li><a href="mailto:${BRAND.email}">${BRAND.email}</a></li>
+                  <li><a href="admin.html" data-transition style="color:var(--accent-gold);">Store Admin Panel →</a></li>
                 </ul>
               </div>
             </div>
@@ -380,14 +372,11 @@ window.DEES_APP = (() => {
       `;
     }
 
-    // 3. Overlays (No custom cursor ring/dot)
     const overlayHTML = `
-      <!-- Page Transition Curtain -->
       <div class="page-curtain is-entering" id="page-curtain" aria-hidden="true">
         <div class="page-curtain__mark">DEE'S APPAREL</div>
       </div>
 
-      <!-- Fullscreen Mobile Menu -->
       <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
         <div class="mobile-menu__top">
           <span class="brand-logo__text">DEE'S APPAREL</span>
@@ -412,12 +401,11 @@ window.DEES_APP = (() => {
         </div>
       </div>
 
-      <!-- Search Overlay -->
       <div class="search-overlay" id="search-overlay" aria-hidden="true">
         <div class="search-box">
           <div class="search-input-wrap">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-            <input type="text" id="global-search-input" placeholder="Search linen shirts, boxy tees, obsidian pants..." autocomplete="off">
+            <input type="text" id="global-search-input" placeholder="Search heavyweight tees, waffle-rib pants, overshirts..." autocomplete="off">
             <button class="icon-btn" id="close-search" aria-label="Close Search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -426,10 +414,8 @@ window.DEES_APP = (() => {
         </div>
       </div>
 
-      <!-- Shared Backdrop -->
       <div class="drawer-backdrop" id="drawer-backdrop"></div>
 
-      <!-- Shopping Bag Drawer -->
       <aside class="drawer" id="bag-drawer" aria-label="Shopping Bag">
         <div class="drawer__head">
           <div>
@@ -448,7 +434,7 @@ window.DEES_APP = (() => {
         <div class="drawer__foot" id="bag-drawer-foot">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
             <span class="mono" style="color:var(--ink-muted);">ESTIMATED SUBTOTAL</span>
-            <strong style="font-family:var(--font-serif);font-size:1.55rem;" id="bag-subtotal">0 EGP</strong>
+            <strong style="font-family:var(--font-serif);font-size:1.55rem;" id="bag-subtotal">E£ 0 EGP</strong>
           </div>
           <a href="checkout.html" class="btn btn--primary btn--full" data-transition>
             <span>Proceed to Checkout</span>
@@ -457,7 +443,6 @@ window.DEES_APP = (() => {
         </div>
       </aside>
 
-      <!-- Wishlist Drawer -->
       <aside class="drawer" id="wishlist-drawer" aria-label="Saved Pieces">
         <div class="drawer__head">
           <div>
@@ -471,18 +456,16 @@ window.DEES_APP = (() => {
         <div class="drawer__body" id="wishlist-drawer-body"></div>
       </aside>
 
-      <!-- Quick View Modal -->
       <div class="modal-backdrop" id="quickview-modal" aria-hidden="true">
         <div class="modal-panel" id="quickview-content"></div>
       </div>
 
-      <!-- Size Guide Modal -->
       <div class="modal-backdrop" id="sizeguide-modal" aria-hidden="true">
         <div class="modal-panel" style="grid-template-columns:1fr;max-width:740px;padding:clamp(24px,4vw,44px);overflow-y:auto;">
           <button class="modal-close" id="close-sizeguide" aria-label="Close Size Guide">✕</button>
           <span class="eyebrow" style="margin-bottom:10px;">Tailoring &amp; Proportions</span>
           <h2 class="display-md" style="margin-bottom:10px;">Dee's Fit &amp; Size Guide</h2>
-          <p class="lead" style="margin-bottom:24px;font-size:0.95rem;">Every Dee's Apparel piece is cut with a modern relaxed Egyptian drape. For a closer tailored fit, take one size down.</p>
+          <p class="lead" style="margin-bottom:24px;font-size:0.95rem;">Every Dee's Apparel piece is cut with a modern relaxed Egyptian drape for solo wear or winter layering. For a closer fit, take one size down.</p>
 
           <div style="overflow-x:auto;margin-bottom:28px;">
             <table style="width:100%;border-collapse:collapse;font-size:0.86rem;text-align:left;">
@@ -563,14 +546,14 @@ window.DEES_APP = (() => {
 
     content.innerHTML = `
       <button class="modal-close" id="close-quickview" aria-label="Close Quick View">✕</button>
-      <div style="background:var(--bg-sand);min-height:360px;">
-        <img src="${p.images[0]}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;max-height:82vh;">
+      <div style="background:var(--bg-studio);min-height:360px;display:flex;align-items:center;justify-content:center;">
+        <img src="${p.packshot || p.images[0]}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;max-height:82vh;">
       </div>
       <div style="padding:clamp(24px,3.5vw,40px);display:flex;flex-direction:column;gap:16px;justify-content:center;">
         <span class="eyebrow">${p.categoryLabel}</span>
         <h3 class="display-md">${p.name}</h3>
         <div style="display:flex;align-items:baseline;gap:12px;">
-          <strong class="mono" style="font-size:1.1rem;">${formatPrice(p.priceEGP)}</strong>
+          <strong class="mono" style="font-size:1.1rem;${p.compareEGP ? "color:var(--accent);" : ""}">${formatPrice(p.priceEGP)}</strong>
           ${p.compareEGP ? `<span class="price-compare">${formatPrice(p.compareEGP)}</span>` : ""}
         </div>
         <p style="font-size:0.92rem;color:var(--ink-soft);">${p.description}</p>
@@ -649,8 +632,8 @@ window.DEES_APP = (() => {
       body.innerHTML = `
         <div class="empty-state">
           <div style="font-family:var(--font-serif);font-size:1.6rem;color:var(--ink);">Your bag is empty</div>
-          <p style="font-size:0.88rem;max-width:26ch;">Explore Drop 01 Egyptian linen shirts, 320 GSM boxy tees, and ribbed wide-leg trousers.</p>
-          <a href="shop.html" class="btn btn--primary btn--sm" data-transition>Explore Drop 01</a>
+          <p style="font-size:0.88rem;max-width:26ch;">Explore our Cairo Winter Edit — heavyweight 320 GSM tees, waffle-rib wide pants, and tailored overshirts.</p>
+          <a href="shop.html" class="btn btn--primary btn--sm" data-transition>Shop Winter Edit</a>
         </div>
       `;
       return;
@@ -661,7 +644,7 @@ window.DEES_APP = (() => {
         const p = getProductById(item.id);
         return `
           <div class="cart-item">
-            <img class="cart-item__img" src="${p.images[0]}" alt="${p.name}">
+            <img class="cart-item__img" src="${p.packshot || p.images[0]}" alt="${p.name}" style="background:var(--bg-studio);">
             <div class="cart-item__meta">
               <div>
                 <div style="display:flex;justify-content:space-between;gap:8px;">
@@ -710,7 +693,7 @@ window.DEES_APP = (() => {
       body.innerHTML = `
         <div class="empty-state">
           <div style="font-family:var(--font-serif);font-size:1.5rem;color:var(--ink);">No saved pieces yet</div>
-          <p style="font-size:0.88rem;max-width:26ch;">Tap the heart icon on any garment to curate your modern Egyptian wardrobe.</p>
+          <p style="font-size:0.88rem;max-width:26ch;">Tap the heart icon on any studio piece to build your winter wardrobe.</p>
           <a href="shop.html" class="btn btn--outline btn--sm" data-transition>Browse Catalog</a>
         </div>
       `;
@@ -722,7 +705,7 @@ window.DEES_APP = (() => {
         const p = getProductById(id);
         return `
           <div class="cart-item">
-            <img class="cart-item__img" src="${p.images[0]}" alt="${p.name}">
+            <img class="cart-item__img" src="${p.packshot || p.images[0]}" alt="${p.name}" style="background:var(--bg-studio);">
             <div class="cart-item__meta">
               <div>
                 <a href="product.html?id=${p.id}" class="cart-item__name">${p.name}</a>
@@ -794,7 +777,7 @@ window.DEES_APP = (() => {
         .map(
           (p) => `
           <a href="product.html?id=${p.id}" class="search-card" data-transition>
-            <img src="${p.images[0]}" alt="${p.name}">
+            <img src="${p.packshot || p.images[0]}" alt="${p.name}" style="background:var(--bg-studio);">
             <div>
               <div class="mono" style="font-size:0.62rem;color:var(--ink-muted);">${p.categoryLabel}</div>
               <div style="font-family:var(--font-serif);font-size:1.1rem;line-height:1.2;margin-block:3px;">${p.name}</div>
@@ -838,7 +821,7 @@ window.DEES_APP = (() => {
       else rec = "XL";
       const el = document.getElementById("fit-result");
       if (el) {
-        el.textContent = `✦ Recommended Size: ${rec} (Signature Modern Egyptian Drape)`;
+        el.textContent = `✦ Recommended Size: ${rec} (Modern Relaxed Egyptian Fit)`;
       }
     });
 
@@ -895,8 +878,21 @@ window.DEES_APP = (() => {
     });
   }
 
+  function applySiteCopyOverrides() {
+    const copy = window.DEES_DATA.SITE_COPY || {};
+    document.querySelectorAll("[data-copy]").forEach((el) => {
+      const key = el.dataset.copy;
+      if (copy[key] !== undefined) el.textContent = copy[key];
+    });
+    document.querySelectorAll("[data-copy-html]").forEach((el) => {
+      const key = el.dataset.copyHtml;
+      if (copy[key] !== undefined) el.innerHTML = copy[key];
+    });
+  }
+
   function init() {
     injectGlobalShell();
+    applySiteCopyOverrides();
     syncCartUI();
     syncWishlistUI();
     bindGlobalEvents();
